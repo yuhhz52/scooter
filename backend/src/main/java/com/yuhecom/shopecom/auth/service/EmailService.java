@@ -21,7 +21,7 @@ public class EmailService {
 
     private final JavaMailSender javaMailSender;
 
-    @Value("${spring.mail.username}")
+    @Value("${app.mail.from}")
     private String sender;
 
     @Value("${app.base-url}")

@@ -67,16 +67,20 @@ spring:
           min-idle: 4
           max-wait: 2000ms
 
-  # ── Mail ───────────────────────────────────────────────────────
+  # ── Mail (transactional SMTP, provider-agnostic) ──────────────
+  # Default provider: Resend SMTP (transactional mail for order notices).
+  # MAIL_USERNAME is literally "resend"; MAIL_PASSWORD is a Resend API
+  # key (re_...). MAIL_FROM must be on a Resend-verified domain. See /.env.example.
   mail:
-    host: smtp.gmail.com
-    port: 587
+    host: ${MAIL_HOST:smtp.resend.com}
+    port: ${MAIL_PORT:465}
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
     properties:
       mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
-      mail.smtp.starttls.required: true
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.starttls.required: ${MAIL_STARTTLS:false}
+      mail.smtp.ssl.enable: ${MAIL_SSL:true}
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
@@ -207,19 +211,22 @@ app:
   base-url: ${APP_BASE_URL}
   mail:
     sender-name: ${APP_MAIL_SENDER_NAME}
+    # Verified From address (must be owned by the SMTP provider/domain).
+    # Defaults to the SMTP username.
+    from: ${MAIL_FROM:${MAIL_USERNAME}}
   oauth2:
-    # Custom Domain: horizonshop.io.vn
-    # Frontend: https://horizonshop.io.vn
-    # Backend:  https://api.horizonshop.io.vn
-    redirect-uri: ${APP_OAUTH2_REDIRECT_URI:https://horizonshop.io.vn/oauth2/callback}
-    cookie-domain: ${APP_COOKIE_DOMAIN:.horizonshop.io.vn}
-    cookie-secure: ${APP_COOKIE_SECURE:true}
-    cookie-samesite: ${APP_COOKIE_SAMESITE:None}
+    # Local dev defaults. On VPS/production set APP_OAUTH2_REDIRECT_URI,
+    # APP_COOKIE_DOMAIN=.your-domain, APP_COOKIE_SECURE=true and
+    # APP_COOKIE_SAMESITE=None via environment variables.
+    redirect-uri: ${APP_OAUTH2_REDIRECT_URI:http://localhost:5175/oauth2/callback}
+    cookie-domain: ${APP_COOKIE_DOMAIN:}
+    cookie-secure: ${APP_COOKIE_SECURE:false}
+    cookie-samesite: ${APP_COOKIE_SAMESITE:Lax}
   cors:
-    # Custom Domain: Frontend origin (no wildcard, exact match)
-    # For local dev: set APP_CORS_ORIGINS=,http://localhost:5175
-    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5175,https://horizonshop.io.vn}
-  order-confirmed-url: ${ORDER_CONFIRMED_URL:https://horizonshop.io.vn/order-confirmed}
+    # Frontend origins (no wildcard, exact match).
+    # Local default below; production overrides via APP_CORS_ORIGINS.
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5175,http://localhost:5173}
+  order-confirmed-url: ${ORDER_CONFIRMED_URL:http://localhost:5175/order-confirmed}
 
 # ── VNPay ─────────────────────────────────────────────────────────
 vnpay:

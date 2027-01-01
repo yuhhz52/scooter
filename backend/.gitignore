@@ -6,7 +6,11 @@ target/
 
 ### Environment ###
 .env
-.env.production
+.env.*
+!.env.properties
+
+### Logs ###
+logs/
 
 ### Local DB scripts ###
 src/main/resources/db/*.sql
