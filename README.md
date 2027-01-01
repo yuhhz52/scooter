@@ -185,7 +185,7 @@ Once both services report healthy:
 | ----------- | ------------------------------ |
 | Storefront  | http://localhost:5175          |
 | REST API    | http://localhost:8080          |
-| Swagger UI  | http://localhost:8080/v1/docs  |
+| Swagger UI  | http://localhost:8080/v1/swagger-ui  |
 | Actuator    | http://localhost:8080/actuator |
 
 To **tear it all down** (keep volumes):
@@ -208,9 +208,9 @@ Use this path if you want a hot-reload experience that mirrors production
 #### Terminal 1 — Backend (Spring Boot)
 
 ```sh
+# from repo root: cp .env.example .env  (single shared file, then edit values)
 cd backend
-cp .env.example .env          # then edit values
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+./mvnw spring-boot:run
 ```
 
 The backend expects a real Postgres + Redis. The fastest way:
@@ -220,7 +220,7 @@ docker run -d --name shop-pg     -e POSTGRES_PASSWORD=postgres -p 5432:5432 post
 docker run -d --name shop-redis  -p 6379:6379 redis:7-alpine
 ```
 
-Then set in `backend/.env`:
+Then set in `/.env` (repo root — backend reads it via `spring-dotenv`, compose reads it too):
 
 ```env
 DB_URL=jdbc:postgresql://localhost:5432/postgres
@@ -248,9 +248,9 @@ talk to it cross-origin-free during development.
 
 ### Environment Variables
 
-> **Never commit real secrets.** Both `.env*` files are git-ignored except
-> the `.example` variants. Keep your production values in the deployment
-> platform's UI, not the repo.
+> **Never commit real secrets.** The root `.env` is the single source for
+> backend + compose (`frontend/.env` holds only the public `VITE_*` var).
+> All `.env*` files are git-ignored except the `.example` templates.
 
 #### Root `.env` (used by `docker-compose.yml`)
 
@@ -265,11 +265,13 @@ talk to it cross-origin-free during development.
 | `SERVER_PORT`     | no       | `8080`                                 |                                |
 | `FRONTEND_PORT`   | no       | `5175`                                 |                                |
 
-#### `backend/.env` (and `.env.production`)
+#### Backend variables (same root `.env`)
 
-Spring Boot reads these via the [`spring-dotenv`](https://github.com/paulschwarz/spring-dotenv)
-plugin. See [`backend/.env.production`](backend/.env.production) for the
-production-shaped template.
+Spring Boot reads the same root `.env` via the [`spring-dotenv`](https://github.com/paulschwarz/spring-dotenv)
+plugin (`backend/src/main/resources/.env.properties` points it at `../.env`).
+There is no `backend/.env`. On the server, put production values in
+`/.env.production` (git-ignored) or inject them as real environment
+variables.
 
 | Group        | Variable(s)                                                                        |
 | ------------ | ---------------------------------------------------------------------------------- |
@@ -380,10 +382,10 @@ After propagation:
 
 - `https://horizonshop.io.vn` — Vercel SPA
 - `https://api.horizonshop.io.vn` — Railway container
-- `https://horizonshop.io.vn/v1/docs` — bundled Swagger UI
+- `https://horizonshop.io.vn/v1/swagger-ui` — bundled Swagger UI
 
 > Don't forget to whitelist the production origins in
-> `APP_CORS_ORIGINS` (already set in `backend/.env.production`).
+> `APP_CORS_ORIGINS` (already set in `/.env.production` on the server).
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -449,7 +451,7 @@ scooter/
 │   ├── vercel.json                  # SPA rewrite → index.html
 │   └── package.json
 ├── docker-compose.yml               # postgres + redis + backend + frontend
-├── .env.example                     # template for Docker secrets
+├── .env.example                     # single env template (root .env for backend + compose)
 ├── .github/                         # local agent hooks (not CI)
 └── README.md                        # ← you are here
 ```
