@@ -13,3 +13,5 @@ target/
 .tmp_*.txt
 .docs
 .cursor
+
+AUDIT_VNPAY_SANDBOX.md
