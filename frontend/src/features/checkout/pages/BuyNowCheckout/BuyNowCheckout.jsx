@@ -26,7 +26,6 @@ const Chevron = () => (
 const PAYMENT_OPTIONS = (t) => [
   { id: 'COD', label: t('checkout.payment.COD') },
   { id: 'VNPAY', label: t('checkout.payment.VNPAY') },
-  { id: 'CARD', label: t('checkout.payment.CARD') },
 ];
 
 const MESSAGES = {
@@ -135,33 +134,14 @@ const BuyNowCheckout = () => {
         return;
       }
 
-      // COD and CARD (Stripe) both end up here. CARD gets credentials back
-      // and is handled by the embedded Payment component; COD navigates
-      // straight to the confirmation page.
+      // COD navigates straight to the confirmation page.
       if (method === 'COD') {
         if (res?.orderId) {
           navigate(`/order-confirmed/${res.orderId}?status=success`);
           return;
         }
         alert(MESSAGES.ORDER_FAILED);
-      } else if (method === 'CARD') {
-        // Stripe credentials are exposed by the backend; the existing
-        // Payment component handles the Stripe Elements flow. We hand off
-        // the client_secret via a tiny localStorage bridge so the component
-        // can pick it up.
-        if (res?.credentials?.client_secret && res?.orderId) {
-          sessionStorage.setItem(
-            'stripePendingOrder',
-            JSON.stringify({
-              orderId: res.orderId,
-              clientSecret: res.credentials.client_secret,
-            }),
-          );
-          navigate(`/buy-now/checkout/stripe?orderId=${res.orderId}`);
-          return;
         }
-        alert(MESSAGES.ORDER_FAILED);
-      }
     } catch (err) {
       console.error(`${method} error`, err);
       alert(method === 'VNPAY' ? MESSAGES.VNPAY_FAILED : MESSAGES.ORDER_FAILED);
@@ -313,17 +293,6 @@ const BuyNowCheckout = () => {
                     disabled={!selectedAddressId || isBusy}
                   >
                     {submittingMethod === 'VNPAY' ? t('checkout.actions.redirecting') : t('checkout.actions.payWithVNPay')}
-                  </button>
-                )}
-                {paymentMethod === 'CARD' && (
-                  <button
-                    type="button"
-                    className="kalles-shop__btn kalles-shop__btn--primary"
-                    style={{ width: 'auto', minWidth: '200px' }}
-                    onClick={() => handlePlaceOrder('CARD')}
-                    disabled={!selectedAddressId || isBusy}
-                  >
-                    {submittingMethod === 'CARD' ? t('checkout.actions.preparingPayment') : t('checkout.actions.payWithCard')}
                   </button>
                 )}
               </div>

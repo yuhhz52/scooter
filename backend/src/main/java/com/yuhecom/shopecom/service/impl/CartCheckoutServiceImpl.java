@@ -25,7 +25,6 @@ import com.yuhecom.shopecom.repository.ProductVariantRepository;
 import com.yuhecom.shopecom.service.CartCheckoutService;
 import com.yuhecom.shopecom.service.CartService;
 import com.yuhecom.shopecom.service.CouponService;
-import com.yuhecom.shopecom.service.StripeService;
 import com.yuhecom.shopecom.service.VnPayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,7 +61,6 @@ public class CartCheckoutServiceImpl implements CartCheckoutService {
     private final ProductVariantRepository productVariantRepository;
     private final CartService cartService;
     private final CouponService couponService;
-    private final StripeService stripeService;
     private final VnPayService vnPayService;
     private final EmailService emailService;
 
@@ -184,7 +182,8 @@ public class CartCheckoutServiceImpl implements CartCheckoutService {
                 .build();
 
         if ("CARD".equals(paymentMethod)) {
-            response.setCredentials(stripeService.createPaymentIntent(order));
+            throw new AppException(ErrorCode.BAD_REQUEST,
+                    "CARD payment is no longer supported. Use VNPAY or COD.");
         } else if ("VNPAY".equals(paymentMethod)) {
             Map<String, String> credentials = new HashMap<>();
             credentials.put("paymentUrl", vnPayService.createPaymentUrl(order, clientIp));

@@ -23,7 +23,7 @@ export const directCheckoutService = {
   /**
    * @param {{
    *   addressId: string,
-   *   paymentMethod: 'COD'|'VNPAY'|'CARD',
+   *   paymentMethod: 'COD'|'VNPAY',
    *   items: Array<{ productId: string, productVariantId: string|null, quantity: number }>
    * }} payload
    */

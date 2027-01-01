@@ -3,7 +3,7 @@ export { categoryService, fetchCategories } from './category.service';
 export { collectionService, fetchCollectionBySlug } from './collection.service';
 export { authService, loginAPI, registerAPI, verifyAPI, getProfileAPI, logoutAPI } from './auth.service';
 export { userService, fetchUserDetails, fetchOrderAPI, cancelOrderAPI, addAddressAPI, deleteAddressAPI } from './user.service';
-export { orderService, placeOrderAPI, confirmPaymentAPI } from './order.service';
+export { orderService, placeOrderAPI } from './order.service';
 export { cartCheckoutService, checkoutFromCartAPI } from './cartCheckout.service';
 export { directCheckoutService, checkoutDirectAPI } from './directCheckout.service';
 export { uploadService, fileUploadAPI } from './upload.service';

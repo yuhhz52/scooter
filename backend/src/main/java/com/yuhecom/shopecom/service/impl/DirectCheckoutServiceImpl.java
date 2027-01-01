@@ -20,7 +20,6 @@ import com.yuhecom.shopecom.repository.OrderRepository;
 import com.yuhecom.shopecom.repository.ProductVariantRepository;
 import com.yuhecom.shopecom.service.DirectCheckoutService;
 import com.yuhecom.shopecom.service.ProductService;
-import com.yuhecom.shopecom.service.StripeService;
 import com.yuhecom.shopecom.service.VnPayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +48,7 @@ import java.util.UUID;
  *   <li>Validate stock availability.</li>
  *   <li>Atomically deduct stock.</li>
  *   <li>Persist Order, OrderItems, Payment.</li>
- *   <li>Initiate payment provider side-effects (Stripe / VNPay).</li>
+ *   <li>Initiate payment provider side-effects (VNPay).</li>
  * </ol>
  *
  * <p><b>Hard rule:</b> Cart service is NEVER injected here. This is a
@@ -65,7 +64,6 @@ public class DirectCheckoutServiceImpl implements DirectCheckoutService {
     private final UsersRepository userRepository;
     private final ProductVariantRepository productVariantRepository;
     private final ProductService productService;
-    private final StripeService stripeService;
     private final VnPayService vnPayService;
     private final EmailService emailService;
 
@@ -174,7 +172,8 @@ public class DirectCheckoutServiceImpl implements DirectCheckoutService {
                 .build();
 
         if ("CARD".equals(paymentMethod)) {
-            response.setCredentials(stripeService.createPaymentIntent(order));
+            throw new AppException(ErrorCode.BAD_REQUEST,
+                    "CARD payment is no longer supported. Use VNPAY or COD.");
         } else if ("VNPAY".equals(paymentMethod)) {
             Map<String, String> credentials = new HashMap<>();
             credentials.put("paymentUrl", vnPayService.createPaymentUrl(order, clientIp));

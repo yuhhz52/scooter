@@ -35,13 +35,15 @@ public interface OrderService {
      */
     OrderResponse directCheckout(DirectCheckoutRequest request, Principal principal, HttpServletRequest httpRequest) throws Exception;
 
-    Map<String, String> updateStatus(String paymentIntentId, String status);
-
     boolean validateVnPayReturn(Map<String, String> params);
 
     String buildVnPayRedirectUrl(Map<String, String> params);
 
-    void updateOrderStatusVnpay(String orderId, boolean success);
+    /**
+     * Handles the VNPay server-to-server IPN callback. Returns the
+     * {RspCode, Message} body VNPay expects.
+     */
+    Map<String, String> handleVnPayIpn(Map<String, String> params);
 
     List<OrderDetails> getOrdersByUser(String name);
 

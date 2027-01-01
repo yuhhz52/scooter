@@ -28,23 +28,10 @@ export const orderService = {
       .then((res) => unwrap(res));
   },
 
-  async confirmPayment(data) {
-    try {
-      const res = await publicClient.post(
-        ENDPOINTS.orderUpdatePayment,
-        data,
-        withAuth()
-      );
-      return unwrap(res);
-    } catch (err) {
-      throw err.response?.data || err;
-    }
-  },
 };
 
 export const {
   placeOrder: placeOrderAPI,
   checkoutFromCart: checkoutFromCartAPI,
-  checkoutDirect: checkoutDirectAPI,
-  confirmPayment: confirmPaymentAPI
+  checkoutDirect: checkoutDirectAPI
 } = orderService;

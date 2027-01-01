@@ -16,7 +16,6 @@ import ProtectedRoute from '@shared/components/ProtectdRouter/ProtectedRouter';
 // shared `if (isDirect)` branching.
 import CartCheckout from '@features/checkout/pages/CartCheckout/CartCheckout';
 import BuyNowCheckout from '@features/checkout/pages/BuyNowCheckout/BuyNowCheckout';
-import StripePaymentPage from '@features/checkout/pages/StripePayment/StripePaymentPage';
 import OrderConfirmed from '@features/order/pages/OrderComfirmed/OrderComfirmed';
 import Profile from '@features/account/pages/Account/Profile';
 import Orders from '@features/account/pages/Account/Orders';
@@ -24,7 +23,6 @@ import OrderDetail from '@features/account/pages/Account/OrderDetail';
 import AdminPanel from '@features/admin/pages/AdminPanel/AdminPanel';
 import ShopPages from '@features/shop/pages/ShopPages/ShopPages';
 import Logouts from '@features/account/pages/Account/Logouts';
-import StripeReturnHandler from '@features/payment/pages/StripeReturnHandler/StripeReturnHandler';
 import Contact from '@features/contact/pages/Contact/Contact';
 import Page403 from '@shared/components/Page403';
 import AppRouteError from '@shared/components/AppRouteError';
@@ -82,12 +80,8 @@ export const router = createBrowserRouter([
       { path: 'cart-items', element: <Cart /> },
       // Cart-based checkout — reads ONLY from the cart.
       { path: 'cart/checkout', element: <CartCheckout /> },
-      // Stripe payment confirmation for cart checkout.
-      { path: 'cart/checkout/stripe', element: <StripePaymentPage /> },
       // Buy Now checkout — reads ONLY from sessionStorage.directCheckoutItem.
       { path: 'buy-now/checkout', element: <BuyNowCheckout /> },
-      // Stripe payment confirmation for Buy Now.
-      { path: 'buy-now/checkout/stripe', element: <StripePaymentPage /> },
       // Order confirmation — pure display, no order creation.
       { path: 'order-confirmed/:orderId', element: <OrderConfirmed /> },
       // Backward-compat: old query-param URL still resolves.
@@ -162,7 +156,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '/oauth2/callback', element: <OAuth2LoginCallback />, errorElement: <AppRouteError /> },
-  { path: '/payment/stripe-success', element: <StripeReturnHandler />, errorElement: <AppRouteError /> },
   {
     path: '/admin/*',
     element: (

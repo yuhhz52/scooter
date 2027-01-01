@@ -30,7 +30,6 @@ const Chevron = () => (
 const PAYMENT_OPTIONS = (t) => [
   { id: 'COD', label: t('checkout.payment.COD') },
   { id: 'VNPAY', label: t('checkout.payment.VNPAY') },
-  { id: 'CARD', label: t('checkout.payment.CARD') },
 ];
 
 const MESSAGES = {
@@ -145,19 +144,6 @@ const CartCheckout = () => {
         if (method === 'COD') {
           if (res?.orderId) {
             navigate(`/order-confirmed/${res.orderId}?status=success`);
-            return;
-          }
-          alert(MESSAGES.ORDER_FAILED);
-        } else if (method === 'CARD') {
-          if (res?.credentials?.client_secret && res?.orderId) {
-            sessionStorage.setItem(
-              'stripePendingOrder',
-              JSON.stringify({
-                orderId: res.orderId,
-                clientSecret: res.credentials.client_secret,
-              }),
-            );
-            navigate(`/cart/checkout/stripe?orderId=${res.orderId}`);
             return;
           }
           alert(MESSAGES.ORDER_FAILED);
@@ -315,17 +301,6 @@ const CartCheckout = () => {
                     disabled={!selectedAddressId || !cartId || isBusy}
                   >
                     {submittingMethod === 'VNPAY' ? t('checkout.actions.redirecting') : t('checkout.actions.payWithVNPay')}
-                  </button>
-                )}
-                {paymentMethod === 'CARD' && (
-                  <button
-                    type="button"
-                    className="kalles-shop__btn kalles-shop__btn--primary"
-                    style={{ width: 'auto', minWidth: '200px' }}
-                    onClick={() => handlePlaceOrder('CARD')}
-                    disabled={!selectedAddressId || !cartId || isBusy}
-                  >
-                    {submittingMethod === 'CARD' ? t('checkout.actions.preparingPayment') : t('checkout.actions.payWithCard')}
                   </button>
                 )}
               </div>

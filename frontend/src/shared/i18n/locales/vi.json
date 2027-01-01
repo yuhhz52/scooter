@@ -377,23 +377,19 @@
     "emptyAddress": "Bạn chưa có địa chỉ giao hàng nào. Vui lòng thêm để tiếp tục thanh toán.",
     "paymentMethod": "Phương thức thanh toán",
     "noPendingPayment": "Không tìm thấy thanh toán đang chờ. Vui lòng bắt đầu lại quá trình thanh toán.",
-    "stripeNotConfigured": "Stripe chưa được cấu hình trên môi trường này.",
     "paymentSetupExpired": "Thiết lập thanh toán đã hết hạn",
-    "backToCart": "Quay lại giỏ hàng",
+    "backToCart": "← Quay lại giỏ hàng",
     "completePayment": "Hoàn tất thanh toán",
     "orderIdLabel": "Mã đơn hàng:",
     "payment": {
       "COD": "Thanh toán khi nhận hàng (COD)",
-      "VNPAY": "VNPay",
-      "CARD": "Thẻ tín dụng (Stripe)"
+      "VNPAY": "VNPay"
     },
     "actions": {
       "placeOrder": "Đặt hàng",
       "placingOrder": "Đang đặt hàng...",
       "payWithVNPay": "Thanh toán qua VNPay",
-      "redirecting": "Đang chuyển hướng...",
-      "payWithCard": "Thanh toán bằng thẻ",
-      "preparingPayment": "Đang chuẩn bị thanh toán..."
+      "redirecting": "Đang chuyển hướng..."
     },
     "messages": {
       "addressRequired": "Vui lòng chọn địa chỉ giao hàng.",
@@ -409,7 +405,6 @@
     "shipping": "Vận chuyển",
     "free": "Miễn phí",
     "total": "Tổng cộng",
-    "backToCart": "← Quay lại giỏ hàng",
     "cancelBuyNow": "← Hủy Mua ngay",
     "buyNowNote": "Mua ngay không ảnh hưởng tới giỏ hàng. Các sản phẩm khác vẫn còn trong giỏ hàng.",
     "quantity": "Số lượng:",
@@ -441,24 +436,6 @@
     "color": "Màu",
     "version": "Phiên bản",
     "deliveryAddress": "Địa chỉ giao hàng"
-  },
-  "payment": {
-    "creatingOrder": "Lỗi khi tạo đơn hàng:",
-    "initFailed": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
-    "tryAgain": "Thử lại",
-    "preparing": "Đang chuẩn bị thanh toán...",
-    "processing": "Đang xử lý thanh toán...",
-    "stripeNotConfigured": "Khóa công khai Stripe chưa được cấu hình.",
-    "payNow": "Thanh toán ngay",
-    "success": "Thanh toán thành công!",
-    "errorConfirm": "Đã xảy ra lỗi khi xác nhận thanh toán.",
-    "missingInfo": "Thiếu thông tin thanh toán từ Stripe.",
-    "failedStatus": "Thanh toán thất bại - {status}",
-    "confirming": "Đang xác nhận thanh toán...",
-    "confirmationRetrying": "Xác nhận thất bại. Đang thử lại {next}/{total}...",
-    "confirmationFailed": "Đã xảy ra lỗi khi xác nhận thanh toán. Vui lòng liên hệ hỗ trợ.",
-    "viewOrders": "Xem đơn hàng",
-    "backToCart": "Quay lại giỏ hàng"
   },
   "shops": {
     "title": "Hệ thống cửa hàng",
@@ -566,11 +543,6 @@
     "color": "Màu sắc",
     "price": "Giá",
     "colors": "Màu sắc"
-  },
-  "shops": {
-    "title": "Hệ thống cửa hàng",
-    "newBadge": "MỚI",
-    "view": "Xem chi tiết"
   },
   "contact": {
     "title": "Chúng tôi rất mong được nghe từ bạn",

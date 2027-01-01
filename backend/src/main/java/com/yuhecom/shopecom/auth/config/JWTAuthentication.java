@@ -41,6 +41,7 @@ public class JWTAuthentication extends OncePerRequestFilter {
                 || path.startsWith("/oauth2/authorization")
                 || path.startsWith("/login/oauth2/code")
                 || path.startsWith("/api/orders/vnpay-return")
+                || path.startsWith("/api/orders/vnpay-ipn")
                 || path.startsWith("/actuator/health");
     }
 

@@ -71,6 +71,7 @@ public class WebSecurityConfig {
             "/login/oauth2/code/**",
             "/uploads/**",
             "/api/orders/vnpay-return",
+            "/api/orders/vnpay-ipn",
             "/actuator/health/**", "/actuator/health", "/actuator/info"
     };
 
