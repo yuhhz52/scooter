@@ -70,7 +70,6 @@ const OrderConfirmed = () => {
           // order has been placed. Cart cleanup (if applicable) was already
           // performed by the backend in the same transaction as order creation.
           clearDirectCheckoutItem();
-          sessionStorage.removeItem('stripePendingOrder');
         } else {
           setError(t('orderConfirmed.orderNotFound'));
         }
@@ -167,11 +166,6 @@ const OrderConfirmed = () => {
           {order?.paymentMethod === 'COD' && (
             <p>
               {t('orderConfirmed.payOnDelivery')} <strong>{formatDisplayPrice(order?.totalAmount)}</strong>
-            </p>
-          )}
-          {order?.paymentMethod?.startsWith('pm_') && isPaymentSuccess && (
-            <p>
-              {t('orderConfirmed.paid')} <strong>{formatDisplayPrice(order?.totalAmount)}</strong>
             </p>
           )}
         </div>

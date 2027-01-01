@@ -1,6 +1,5 @@
 package com.yuhecom.shopecom.service.impl;
 
-import com.stripe.model.PaymentIntent;
 import com.yuhecom.shopecom.auth.dto.OrderResponse;
 import com.yuhecom.shopecom.auth.entity.User;
 import com.yuhecom.shopecom.auth.repository.UsersRepository;
@@ -12,16 +11,12 @@ import com.yuhecom.shopecom.exception.AppException;
 import com.yuhecom.shopecom.exception.BusinessException;
 import com.yuhecom.shopecom.exception.ErrorCode;
 import com.yuhecom.shopecom.mapper.OrderMapper;
-import com.yuhecom.shopecom.mapper.ProductMapper;
-import com.yuhecom.shopecom.mapper.ProductVariantMapper;
-import com.yuhecom.shopecom.mapper.UsersMapper;
 import com.yuhecom.shopecom.repository.OrderRepository;
 import com.yuhecom.shopecom.service.CartCheckoutService;
 import com.yuhecom.shopecom.service.CouponService;
 import com.yuhecom.shopecom.service.DirectCheckoutService;
 import com.yuhecom.shopecom.service.OrderService;
 import com.yuhecom.shopecom.service.ProductService;
-import com.yuhecom.shopecom.service.StripeService;
 import com.yuhecom.shopecom.service.VnPayService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -44,13 +39,9 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final UsersRepository userRepository;
     private final ProductService productService;
-    private final StripeService stripeService;
     private final VnPayService vnPayService;
     private final EmailService emailService;
-    private final ProductVariantMapper productVariantMapper;
-    private final ProductMapper productMapper;
     private final OrderMapper orderMapper;
-    private final UsersMapper usersMapper;
     private final AppProperties appProperties;
     private final com.yuhecom.shopecom.repository.ProductVariantRepository productVariantRepository;
     private final CouponService couponService;
@@ -148,7 +139,8 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         if ("CARD".equals(request.getPaymentMethod())) {
-            response.setCredentials(stripeService.createPaymentIntent(order));
+            throw new AppException(ErrorCode.BAD_REQUEST,
+                    "CARD payment is no longer supported. Use VNPAY or COD.");
         } else if ("VNPAY".equals(request.getPaymentMethod())) {
             Map<String, String> credentials = new HashMap<>();
             credentials.put("paymentUrl", vnPayService.createPaymentUrl(order, getClientIp(httpRequest)));
@@ -181,100 +173,149 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    @Transactional
-    public Map<String, String> updateStatus(String paymentIntentId, String status) {
-        log.info("Stripe update status paymentIntentId={} status={}", paymentIntentId, status);
-        try {
-            PaymentIntent paymentIntent = PaymentIntent.retrieve(paymentIntentId);
-            String stripeStatus = paymentIntent.getStatus();
-            String orderId = paymentIntent.getMetadata().get("orderId");
-
-            if (orderId == null || orderId.isBlank()) {
-                throw new BusinessException(ErrorCode.PAYMENT_INTENT_INVALID, "PaymentIntent missing orderId metadata");
-            }
-
-            Order order = orderRepository.findById(UUID.fromString(orderId))
-                    .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND, "Order not found: " + orderId));
-
-            Payment payment = order.getPayment();
-            payment.setPaymentMethod(paymentIntent.getPaymentMethod());
-
-            if ("succeeded".equals(stripeStatus)) {
-                // Payment successful
-                payment.setPaymentStatus(PaymentStatus.COMPLETED);
-                order.setOrderStatus(OrderStatus.IN_PROGRESS);
-                orderRepository.save(order);
-                log.info("Stripe payment confirmed orderId={}", orderId);
-                if (order.getUser() != null) {
-                    emailService.sendPaymentSuccess(order.getUser(), order);
-                }
-            } else if ("canceled".equals(stripeStatus) || "failed".equals(stripeStatus)) {
-                // Payment failed - restore stock
-                payment.setPaymentStatus(PaymentStatus.FAILED);
-                order.setOrderStatus(OrderStatus.CANCELLED);
-                restoreOrderStock(order.getId());
-                orderRepository.save(order);
-                log.info("Stripe payment failed, stock restored orderId={}", orderId);
-                if (order.getUser() != null) {
-                    emailService.sendPaymentFailure(order.getUser(), order, stripeStatus);
-                }
-            } else {
-                // Other status - don't change order status yet
-                log.info("Stripe payment status: {} for orderId={}", stripeStatus, orderId);
-            }
-
-            Map<String, String> result = new HashMap<>();
-            result.put("orderId", orderId);
-            result.put("paymentStatus", stripeStatus);
-            result.put("amount", String.valueOf(order.getTotalAmount()));
-            return result;
-
-        } catch (BusinessException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error("Stripe update status failed paymentIntentId={}", paymentIntentId, e);
-            throw new BusinessException(ErrorCode.PAYMENT_INTENT_INVALID, "PaymentIntent not found or missing metadata");
-        }
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public boolean validateVnPayReturn(Map<String, String> params) {
         return vnPayService.validateReturn(params);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public String buildVnPayRedirectUrl(Map<String, String> params) {
-        boolean valid = validateVnPayReturn(params);
-        String status;
-        String orderId;
-
+        VnpayOutcome outcome;
         try {
-            String orderInfo = params.get("vnp_OrderInfo");
-            orderId = extractOrderId(orderInfo);
-
-            // Verify amount on return to prevent tampering
-            Order order = orderRepository.findById(UUID.fromString(orderId))
-                    .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND, "Order not found: " + orderId));
-
-            boolean amountValid = vnPayService.verifyReturnAmount(params, order);
-            if (!amountValid) {
-                log.warn("VNPay return amount mismatch for orderId={} — possible tampering", orderId);
-                updateOrderStatusVnpay(orderId, false);
-                return buildRedirectUrl(orderId, "fail", "Amount mismatch");
-            }
-
-            log.info("VNPay return valid={} responseCode={} orderId={}",
-                    valid, params.get("vnp_ResponseCode"), orderId);
-
-            boolean success = valid && "00".equals(params.get("vnp_ResponseCode"));
-            updateOrderStatusVnpay(orderId, success);
-            status = success ? "success" : "fail";
-
-            return buildRedirectUrl(orderId, status, null);
+            outcome = processVnpayCallback(params);
         } catch (Exception e) {
             log.error("VNPay return handling failed", e);
-            return buildRedirectUrl(null, "fail", e.getMessage());
+            return buildRedirectUrl(null, "fail", "Payment processing error");
+        }
+        return switch (outcome.result()) {
+            case SUCCESS, ALREADY_COMPLETED -> buildRedirectUrl(outcome.orderId(), "success", null);
+            case INVALID_SIGNATURE -> buildRedirectUrl(outcome.orderId(), "fail", "Invalid signature");
+            case INVALID_AMOUNT -> buildRedirectUrl(outcome.orderId(), "fail", "Amount mismatch");
+            case ORDER_NOT_FOUND -> buildRedirectUrl(null, "fail", "Order not found");
+            default -> buildRedirectUrl(outcome.orderId(), "fail", null);
+        };
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, String> handleVnPayIpn(Map<String, String> params) {
+        VnpayOutcome outcome;
+        try {
+            outcome = processVnpayCallback(params);
+        } catch (Exception e) {
+            log.error("VNPay IPN handling failed", e);
+            return Map.of("RspCode", "99", "Message", "Unknown error");
+        }
+        return switch (outcome.result()) {
+            case SUCCESS -> Map.of("RspCode", "00", "Message", "Confirm Success");
+            case ALREADY_COMPLETED, ALREADY_FAILED ->
+                    Map.of("RspCode", "02", "Message", "Order already confirmed");
+            case ORDER_NOT_FOUND -> Map.of("RspCode", "01", "Message", "Order not found");
+            case INVALID_SIGNATURE -> Map.of("RspCode", "97", "Message", "Invalid signature");
+            case INVALID_AMOUNT -> Map.of("RspCode", "04", "Message", "Invalid amount");
+            case FAILED -> Map.of("RspCode", "00", "Message", "Confirm Success");
+        };
+    }
+
+    private enum VnpayResult {
+        SUCCESS, FAILED, ALREADY_COMPLETED, ALREADY_FAILED,
+        INVALID_SIGNATURE, INVALID_AMOUNT, ORDER_NOT_FOUND
+    }
+
+    private record VnpayOutcome(VnpayResult result, String orderId) {
+    }
+
+    /**
+     * Shared RETURN/IPN processing. The signature is verified BEFORE any
+     * state is mutated, amount + txnRef are checked next, and an already
+     * processed payment is never mutated again (no double stock restore,
+     * no duplicate email) — so browser refresh / IPN retries are safe.
+     */
+    private VnpayOutcome processVnpayCallback(Map<String, String> params) {
+        String orderId = extractOrderIdOrNull(params.get("vnp_OrderInfo"));
+
+        if (!validateVnPayReturn(params)) {
+            log.warn("VNPay callback invalid signature orderId={}", orderId);
+            return new VnpayOutcome(VnpayResult.INVALID_SIGNATURE, orderId);
+        }
+
+        if (orderId == null) {
+            log.warn("VNPay callback missing/invalid vnp_OrderInfo: {}", params.get("vnp_OrderInfo"));
+            return new VnpayOutcome(VnpayResult.ORDER_NOT_FOUND, null);
+        }
+
+        Order order = orderRepository.findById(UUID.fromString(orderId)).orElse(null);
+        if (order == null) {
+            log.warn("VNPay callback order not found: {}", orderId);
+            return new VnpayOutcome(VnpayResult.ORDER_NOT_FOUND, orderId);
+        }
+
+        Payment payment = order.getPayment();
+        if (payment != null && payment.getPaymentStatus() != PaymentStatus.PENDING) {
+            log.info("VNPay callback for already-processed orderId={} status={}",
+                    orderId, payment.getPaymentStatus());
+            return new VnpayOutcome(
+                    payment.getPaymentStatus() == PaymentStatus.COMPLETED
+                            ? VnpayResult.ALREADY_COMPLETED
+                            : VnpayResult.ALREADY_FAILED,
+                    orderId);
+        }
+
+        if (!vnPayService.verifyReturnAmount(params, order)) {
+            log.warn("VNPay callback amount/txnRef mismatch for orderId={}", orderId);
+            return new VnpayOutcome(VnpayResult.INVALID_AMOUNT, orderId);
+        }
+
+        boolean success = "00".equals(params.get("vnp_ResponseCode"));
+        applyVnpayOutcome(order, payment, params, success);
+
+        return new VnpayOutcome(success ? VnpayResult.SUCCESS : VnpayResult.FAILED, orderId);
+    }
+
+    private void applyVnpayOutcome(Order order, Payment payment,
+                                   Map<String, String> params, boolean success) {
+        payment.setVnpayTransactionNo(params.get("vnp_TransactionNo"));
+        payment.setVnpayResponseCode(params.get("vnp_ResponseCode"));
+        if (success) {
+            payment.setPaymentStatus(PaymentStatus.COMPLETED);
+            order.setOrderStatus(OrderStatus.IN_PROGRESS);
+        } else {
+            payment.setPaymentStatus(PaymentStatus.FAILED);
+            order.setOrderStatus(OrderStatus.CANCELLED);
+        }
+        orderRepository.save(order);
+        log.info("VNPay order status updated orderId={} success={} txnNo={}",
+                order.getId(), success, params.get("vnp_TransactionNo"));
+
+        if (!success) {
+            restoreOrderStock(order.getId());
+        }
+
+        try {
+            User user = order.getUser();
+            if (user != null) {
+                if (success) {
+                    emailService.sendOrderConfirmation(user, order);
+                } else {
+                    emailService.sendPaymentFailure(user, order, "VNPay payment failed");
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Email notification dispatch failed for orderId={}", order.getId(), e);
+        }
+    }
+
+    private String extractOrderIdOrNull(String orderInfo) {
+        if (orderInfo == null || !orderInfo.startsWith("ORDER_ID_")) {
+            return null;
+        }
+        String candidate = orderInfo.substring("ORDER_ID_".length());
+        try {
+            UUID.fromString(candidate);
+            return candidate;
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 
@@ -306,47 +347,6 @@ public class OrderServiceImpl implements OrderService {
         return url.toString();
     }
 
-    private String extractOrderId(String orderInfo) {
-        if (orderInfo != null && orderInfo.startsWith("ORDER_ID_")) {
-            return orderInfo.replace("ORDER_ID_", "");
-        }
-        throw new BusinessException(ErrorCode.ORDER_INFO_INVALID,
-                "vnp_OrderInfo does not contain valid orderId: " + orderInfo);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void updateOrderStatusVnpay(String orderId, boolean success) {
-        orderRepository.findById(UUID.fromString(orderId)).ifPresent(order -> {
-            Payment payment = order.getPayment();
-            if (success) {
-                payment.setPaymentStatus(PaymentStatus.COMPLETED);
-                order.setOrderStatus(OrderStatus.IN_PROGRESS);
-            } else {
-                payment.setPaymentStatus(PaymentStatus.FAILED);
-                order.setOrderStatus(OrderStatus.CANCELLED);
-                // Restore stock on payment failure
-                restoreOrderStock(order.getId());
-            }
-            orderRepository.save(order);
-            log.info("VNPay order status updated orderId={} success={}", orderId, success);
-
-            // Fire-and-forget email notification
-            try {
-                User user = order.getUser();
-                if (user != null) {
-                    if (success) {
-                        emailService.sendOrderConfirmation(user, order);
-                    } else {
-                        emailService.sendPaymentFailure(user, order, "VNPay payment failed");
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("Email notification dispatch failed for orderId={}", orderId, e);
-            }
-        });
-    }
-
     @Override
     @Transactional(readOnly = true)
     public List<OrderDetails> getOrdersByUser(String name) {
@@ -355,30 +355,7 @@ public class OrderServiceImpl implements OrderService {
 
         List<Order> orders = orderRepository.findByUserWithItems(user);
 
-        return orders.stream().map(order -> OrderDetails.builder()
-                .id(order.getId())
-                .orderDate(order.getOrderDate())
-                .orderStatus(order.getOrderStatus())
-                .shipmentNumber(order.getShipmentTrackingNumber())
-                .address(order.getAddress())
-                .totalAmount(order.getTotalAmount())
-                .discount(order.getDiscount())
-                .orderItemList(getItemDetails(order.getOrderItemList()))
-                .expectedDeliveryDate(order.getExpectedDeliveryDate())
-                .paymentMethod(order.getPaymentMethod())
-                .orderDisplayCode(order.getOrderDisplayCode())
-                .user(usersMapper.toDto(order.getUser()))
-                .build()).toList();
-    }
-
-    private List<OrderItemDetail> getItemDetails(List<OrderItem> orderItems) {
-        return orderItems.stream().map(item -> OrderItemDetail.builder()
-                .id(item.getId())
-                .itemPrice(item.getItemPrice())
-                .product(productMapper.toDto(item.getProduct()))
-                .productVariant(productVariantMapper.toDto(item.getProductVariant()))
-                .quantity(item.getQuantity())
-                .build()).toList();
+        return orders.stream().map(orderMapper::toDto).toList();
     }
 
     @Override
@@ -413,8 +390,8 @@ public class OrderServiceImpl implements OrderService {
         Payment payment = order.getPayment();
         PaymentStatus paymentStatus = payment != null ? payment.getPaymentStatus() : PaymentStatus.PENDING;
 
-        // For prepaid orders (VNPAY, CARD) with completed payment, need refund first
-        if ("VNPAY".equals(order.getPaymentMethod()) || "CARD".equals(order.getPaymentMethod())) {
+        // For prepaid orders (VNPAY) with completed payment, need refund first
+        if ("VNPAY".equals(order.getPaymentMethod())) {
             if (paymentStatus == PaymentStatus.COMPLETED) {
                 throw new AppException(ErrorCode.BAD_REQUEST,
                         "This order has been paid. Please request a refund first, then cancel. Contact support for assistance.");
@@ -527,19 +504,6 @@ public class OrderServiceImpl implements OrderService {
             throw new AppException(ErrorCode.FORBIDDEN, "You do not have permission to view this order");
         }
 
-        return OrderDetails.builder()
-                .id(order.getId())
-                .orderDate(order.getOrderDate())
-                .orderStatus(order.getOrderStatus())
-                .shipmentNumber(order.getShipmentTrackingNumber())
-                .address(order.getAddress())
-                .totalAmount(order.getTotalAmount())
-                .discount(order.getDiscount())
-                .orderItemList(getItemDetails(order.getOrderItemList()))
-                .expectedDeliveryDate(order.getExpectedDeliveryDate())
-                .paymentMethod(order.getPaymentMethod())
-                .orderDisplayCode(order.getOrderDisplayCode())
-                .user(usersMapper.toDto(order.getUser()))
-                .build();
+        return orderMapper.toDto(order);
     }
 }

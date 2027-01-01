@@ -26,7 +26,7 @@ public class CheckoutRequest {
     private UUID addressId;
 
     /**
-     * Payment method: CARD, VNPAY, COD
+     * Payment method: VNPAY, COD
      */
     @NotNull(message = "Payment method is required")
     private String paymentMethod;

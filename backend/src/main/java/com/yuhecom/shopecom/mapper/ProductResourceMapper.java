@@ -8,9 +8,11 @@ import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.WARN)
 public interface ProductResourceMapper {
+
     ProductResourceDto toDto(ProductResource entity);
+
     List<ProductResourceDto> toDtoList(List<ProductResource> entities);
 
     @Mapping(target = "product", ignore = true)

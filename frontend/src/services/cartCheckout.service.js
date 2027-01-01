@@ -24,7 +24,7 @@ export const cartCheckoutService = {
    * @param {{
    *   cartId: string,
    *   addressId: string,
-   *   paymentMethod: 'COD'|'VNPAY'|'CARD',
+   *   paymentMethod: 'COD'|'VNPAY',
    *   couponCode?: string,
    * }} payload
    */

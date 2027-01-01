@@ -7,37 +7,37 @@ const ShopPages = () => {
   const { t } = useTranslation();
   const stores = [
     {
-      label: 'Drobee Shop',
+      label: 'Horizon Shop',
       address: '121 Cầu Giấy, Hà Nội',
       isNew: true,
       mapUrl: 'https://www.google.com/maps/place/121+Cầu+Giấy,+Hà+Nội'
     },
     {
-      label: 'Drobee Shop',
+      label: 'Horizon Shop',
       address: '45 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
       isNew: false,
       mapUrl: 'https://www.google.com/maps/place/45+Nguyễn+Huệ,+Quận+1,+TP+HCM'
     },
     {
-      label: 'Drobee Shop',
+      label: 'Horizon Shop',
       address: '99 Hoàng Quốc Việt, Hà Nội',
       isNew: true,
       mapUrl: 'https://www.google.com/maps/place/99+Hoàng+Quốc+Việt,+Hà+Nội'
     },
     {
-      label: 'Drobee Shop',
+      label: 'Horizon Shop',
       address: '320 Lê Văn Sỹ, Quận 3, TP. Hồ Chí Minh',
       isNew: false,
       mapUrl: 'https://www.google.com/maps/place/320+Lê+Văn+Sỹ,+Quận+3,+TP+HCM'
     },
     {
-      label: 'Drobee Shop',
+      label: 'Horizon Shop',
       address: '12 Phạm Hùng, Nam Từ Liêm, Hà Nội',
       isNew: true,
       mapUrl: 'https://www.google.com/maps/place/12+Phạm+Hùng,+Nam+Từ+Liêm,+Hà+Nội'
     },
     {
-      label: 'Drobee Shop',
+      label: 'Horizon Shop',
       address: '88 Trần Hưng Đạo, Quận 5, TP. Hồ Chí Minh',
       isNew: false,
       mapUrl: 'https://www.google.com/maps/place/88+Trần+Hưng+Đạo,+Quận+5,+TP+HCM'

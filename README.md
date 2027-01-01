@@ -8,7 +8,7 @@
 
   <p align="center">
     A full-stack e-commerce platform for premium electric scooters — production-ready
-    with Spring Boot 3, React 19, Stripe + VNPay, OAuth2 Google, and a Cloudflare/DNS-friendly
+    with Spring Boot 3, React 19, VNPay, OAuth2 Google, and a Cloudflare/DNS-friendly
     custom domain (<code>horizonshop.io.vn</code>).
     <br />
     <a href="https://horizonshop.io.vn"><strong>Live Demo »</strong></a>
@@ -71,7 +71,7 @@
 
 ## About The Project
 
-**Drobee / HorizonShop** is a complete e-commerce platform specialised in
+**HorizonShop** is a complete e-commerce platform specialised in
 **premium electric scooters** (Kukirin, Dualtron, Teverun, Rovoron, Kuickwheel…).
 The codebase ships two production-ready applications inside one monorepo:
 
@@ -93,7 +93,7 @@ The codebase ships two production-ready applications inside one monorepo:
 - 🔐 **Auth** — JWT (access + refresh) with Redis-backed token blacklist,
   Google OAuth2, email verification, BCrypt, replay protection
   (`X-Idempotency-Key` on every mutation).
-- 💳 **Payments** — Stripe (international cards), VNPay (domestic gateway),
+- 💳 **Payments** — VNPay (domestic gateway),
   Cart-based and Buy-Now flows, abandoned-order scheduler restores stock.
 - 🧑‍💼 **Admin** — protected routes (`ROLE_ADMIN`), product CRUD, categories,
   banners, orders, user list, file uploads, react-admin ready.
@@ -130,7 +130,6 @@ The codebase ships two production-ready applications inside one monorepo:
 * [![Hibernate][hibernate-shield]][hibernate-url]
 * [![Flyway][flyway-shield]][fly-url]
 * [![JWT][jwt-shield]][jwt-url]
-* [![Stripe][stripe-shield]][stripe-url]
 * [![PostgreSQL][postgres-shield]][postgres-url]
 * [![Redis][redis-shield]][redis-url]
 
@@ -161,7 +160,7 @@ You need **either** Docker, **or** both toolchains locally:
   [Docker Compose v2](https://docs.docker.com/compose/) (recommended)
 - *Or:* JDK 21 · Maven 3.9+ · Node.js 20+ · PostgreSQL 16 · Redis 7
 
-A SMTP mail account, a Stripe test key, and a VNPay sandbox account are
+A SMTP mail account and a VNPay sandbox account are
 optional for full feature coverage but required for payment flows.
 
 ### Quick Start (Docker)
@@ -282,7 +281,6 @@ production-shaped template.
 | App URLs     | `APP_URL`, `APP_BASE_URL`, `ORDER_CONFIRMED_URL`, `APP_OAUTH2_REDIRECT_URI`        |
 | CORS         | `APP_CORS_ORIGINS` (comma-separated)                                              |
 | Cookies      | `APP_COOKIE_DOMAIN`, `APP_COOKIE_SAMESITE`, `APP_COOKIE_SECURE`                    |
-| Stripe       | `STRIPE_SECRET`                                                                    |
 | VNPay        | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL`, `VNPAY_RETURN_URL`         |
 | Uploads      | `UPLOAD_DIR` (`uploads` by default)                                                |
 
@@ -291,7 +289,6 @@ production-shaped template.
 | Variable               | Default                          | Notes                            |
 | ---------------------- | -------------------------------- | -------------------------------- |
 | `VITE_API_BASE_URL`    | `http://localhost:8080`          | Empty string → relative URLs     |
-| `VITE_STRIPE_PUBLIC_KEY` | *(empty)*                      | Publishable key for Stripe.js   |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -408,7 +405,7 @@ scooter/
 │   │   ├── mapper/                  # MapStruct DTO ↔ Entity
 │   │   ├── repository/              # Spring Data JPA repositories
 │   │   ├── scheduler/               # abandoned order + cart cleanup jobs
-│   │   ├── service/ (+ impl/)       # business logic, Stripe, VNPay
+│   │   ├── service/ (+ impl/)       # business logic, VNPay
 │   │   └── specification/           # JPA criteria / query specs
 │   ├── src/main/resources
 │   │   ├── application*.yaml        # default + docker + production profiles
@@ -432,13 +429,12 @@ scooter/
 │   │   │   ├── auth/                # Login, Register, VerifyCode, OAuth2 callback
 │   │   │   ├── cart/                # Cart page
 │   │   │   ├── catalog/             # PLP, PDP, filters, drawrers
-│   │   │   ├── checkout/            # CartCheckout, BuyNowCheckout, Stripe payment
+│   │   │   ├── checkout/            # CartCheckout, BuyNowCheckout
 │   │   │   ├── contact/             # Contact page
 │   │   │   ├── footer/              # Footer with language switcher
 │   │   │   ├── home/                # HomeScooter + 14 sub-sections
 │   │   │   ├── navigation/          # top nav with dropdowns
 │   │   │   ├── order/               # order-confirmed display
-│   │   │   ├── payment/             # Payment + Stripe return handler
 │   │   │   └── shop/                # generic shop pages (shops)
 │   │   ├── shared/
 │   │   │   ├── components/          # Carousel, Filters, Hero, Timeline, …
@@ -476,7 +472,7 @@ scooter/
 - [x] Anonymous-cart cookie + merge-on-login
 - [x] JWT auth (access + refresh) with Redis blacklist
 - [x] Google OAuth2 + email/verification registration
-- [x] Stripe (international) + VNPay (domestic) payment flows
+- [x] VNPay payment flow (+ COD)
 - [x] Cart-based *and* Buy-Now checkout with `X-Idempotency-Key`
 - [x] Vietnam region address book (province / ward)
 - [x] Admin SPA for products, categories, banners, orders, users, files
@@ -544,7 +540,7 @@ Production: [https://horizonshop.io.vn](https://horizonshop.io.vn)
 * [Spring Boot Reference](https://spring.io/projects/spring-boot)
 * [Vite](https://vitejs.dev/) & [React](https://react.dev/)
 * [react-admin](https://marmelab.com/react-admin/) — admin SPA scaffolding.
-* [Stripe](https://stripe.com/docs) & [VNPay](https://sandbox.vnpayment.vn/) —
+* [VNPay](https://sandbox.vnpayment.vn/) —
   payment integrations.
 * [Supabase](https://supabase.com/docs), [Upstash](https://docs.upstash.com/),
   [Railway](https://docs.railway.app/), [Vercel](https://vercel.com/docs) —
@@ -577,8 +573,6 @@ Production: [https://horizonshop.io.vn](https://horizonshop.io.vn)
 [fly-url]: https://flywaydb.org/
 [jwt-shield]: https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white
 [jwt-url]: https://jwt.io/
-[stripe-shield]: https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white
-[stripe-url]: https://stripe.com/
 [postgres-shield]: https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql&logoColor=white
 [postgres-url]: https://www.postgresql.org/
 [redis-shield]: https://img.shields.io/badge/Redis-7-DC382D?style=for-the-badge&logo=redis&logoColor=white

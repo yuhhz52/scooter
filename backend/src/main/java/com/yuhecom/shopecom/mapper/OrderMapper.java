@@ -9,18 +9,14 @@ import org.mapstruct.Mapping;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = {ProductMapper.class, ProductVariantMapper.class})
+@Mapper(componentModel = "spring", uses = {ProductMapper.class, ProductVariantMapper.class, UsersMapper.class})
 public interface OrderMapper {
 
     @Mapping(source = "shipmentTrackingNumber", target = "shipmentNumber")
-    @Mapping(source = "orderItemList", target = "orderItemList")
-    @Mapping(source = "user", target = "user")
     OrderDetails toDto(Order order);
 
     List<OrderDetails> toDtoList(List<Order> orders);
 
-    @Mapping(source = "product", target = "product")
-    @Mapping(source = "productVariant", target = "productVariant")
     OrderItemDetail toOrderItemDetail(OrderItem orderItem);
 
     List<OrderItemDetail> toOrderItemDetailList(List<OrderItem> orderItems);

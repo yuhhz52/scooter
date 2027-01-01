@@ -62,7 +62,7 @@
     "copyright": "(c) {year} Horizon Shop. All rights reserved.",
     "brandFallback": "HORIZON",
     "brandTagline": "Ride the Future. Today.",
-    "brandDescription": "Horizon Shop offers premium electric scooters that blend minimalist design, cutting-edge technology, and sustainability \u2014 empowering every green journey you take.",
+    "brandDescription": "Horizon Shop offers premium electric scooters that blend minimalist design, cutting-edge technology, and sustainability — empowering every green journey you take.",
     "shopLinks": {
       "allProducts": "All Products",
       "electricScooters": "Electric Scooters",
@@ -377,23 +377,19 @@
     "emptyAddress": "You have no saved address. Add one to continue checkout.",
     "paymentMethod": "Payment method",
     "noPendingPayment": "No pending payment found. Please restart checkout.",
-    "stripeNotConfigured": "Stripe is not configured on this environment.",
     "paymentSetupExpired": "Payment setup expired",
-    "backToCart": "Back to cart",
+    "backToCart": "← Back to cart",
     "completePayment": "Complete payment",
     "orderIdLabel": "Order ID:",
     "payment": {
       "COD": "Cash on delivery (COD)",
-      "VNPAY": "VNPay",
-      "CARD": "Credit card (Stripe)"
+      "VNPAY": "VNPay"
     },
     "actions": {
       "placeOrder": "Place order",
       "placingOrder": "Placing order...",
       "payWithVNPay": "Pay with VNPay",
-      "redirecting": "Redirecting...",
-      "payWithCard": "Pay with card",
-      "preparingPayment": "Preparing payment..."
+      "redirecting": "Redirecting..."
     },
     "messages": {
       "addressRequired": "Please select a delivery address.",
@@ -409,7 +405,6 @@
     "shipping": "Shipping",
     "free": "Free",
     "total": "Total",
-    "backToCart": "← Back to cart",
     "cancelBuyNow": "← Cancel Buy Now",
     "buyNowNote": "Buy Now doesn't touch your cart. Other items will remain in your cart.",
     "quantity": "Quantity:",
@@ -441,24 +436,6 @@
     "color": "Color",
     "version": "Version",
     "deliveryAddress": "Delivery address"
-  },
-  "payment": {
-    "creatingOrder": "Failed to create order:",
-    "initFailed": "Could not initialize payment. Please try again.",
-    "tryAgain": "Try again",
-    "preparing": "Preparing payment...",
-    "processing": "Processing payment...",
-    "stripeNotConfigured": "Stripe public key is not configured.",
-    "payNow": "Pay now",
-    "success": "Payment successful!",
-    "errorConfirm": "An error occurred while confirming payment.",
-    "missingInfo": "Missing payment information from Stripe.",
-    "failedStatus": "Payment failed - {status}",
-    "confirming": "Confirming payment...",
-    "confirmationRetrying": "Confirmation failed. Retrying {next}/{total}...",
-    "confirmationFailed": "An error occurred while confirming payment. Please contact support.",
-    "viewOrders": "View orders",
-    "backToCart": "Back to cart"
   },
   "shops": {
     "title": "Our stores",

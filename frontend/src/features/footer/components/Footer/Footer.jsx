@@ -8,7 +8,6 @@ import {
   FaCcVisa,
   FaCcMastercard,
   FaCcAmex,
-  FaCcStripe,
   FaEnvelope,
   FaPhoneAlt,
   FaMapMarkerAlt,
@@ -30,7 +29,6 @@ const PAYMENT_ICON_MAP = {
   FaCcVisa,
   FaCcMastercard,
   FaCcAmex,
-  FaCcStripe,
   FaMoneyBillWave,
 };
 

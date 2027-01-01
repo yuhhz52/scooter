@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -45,8 +46,8 @@ public class VnPayServiceImpl implements VnPayService {
     @Transactional
     public String createPaymentUrl(Order order, String clientIp) {
         String vnpIpAddr = (clientIp != null && !clientIp.isBlank()) ? clientIp : "127.0.0.1";
-        long amount = order.getTotalAmount().longValue() * 100;
-        String txnRef = getRandomNumber(8);
+        long amount = toMinorUnits(order.getTotalAmount());
+        String txnRef = generateTxnRef();
 
         Map<String, String> vnpParams = new LinkedHashMap<>();
         vnpParams.put("vnp_Version", "2.1.0");
@@ -75,7 +76,7 @@ public class VnPayServiceImpl implements VnPayService {
         StringBuilder query = new StringBuilder();
 
         for (String name : fieldNames) {
-            String value = URLEncoder.encode(vnpParams.get(name), StandardCharsets.US_ASCII);
+            String value = URLEncoder.encode(vnpParams.get(name), StandardCharsets.UTF_8);
             hashData.append(name).append('=').append(value).append('&');
             query.append(name).append('=').append(value).append('&');
         }
@@ -86,7 +87,7 @@ public class VnPayServiceImpl implements VnPayService {
         String secureHash = hmacSHA512(vnpHashSecret, hashData.toString());
         query.append("&vnp_SecureHash=").append(secureHash);
 
-        // Persist txnRef to Payment for later verification on return
+        // Persist txnRef to Payment for later verification on return/IPN
         if (order.getPayment() != null) {
             Payment payment = order.getPayment();
             payment.setVnpayTxnRef(txnRef);
@@ -99,30 +100,38 @@ public class VnPayServiceImpl implements VnPayService {
 
     @Override
     public boolean validateReturn(Map<String, String> params) {
+        if (params == null || params.isEmpty()) {
+            return false;
+        }
         try {
             String receivedHash = params.get("vnp_SecureHash");
-            params.remove("vnp_SecureHash");
-            params.remove("vnp_SecureHashType");
+            if (receivedHash == null || receivedHash.isBlank()) {
+                return false;
+            }
 
-            List<String> fieldNames = new ArrayList<>(params.keySet());
-            Collections.sort(fieldNames);
+            // Work on a sorted copy so the caller's map is never mutated.
+            Map<String, String> signedParams = new TreeMap<>();
+            params.forEach((key, value) -> {
+                if (!"vnp_SecureHash".equals(key)
+                        && !"vnp_SecureHashType".equals(key)
+                        && value != null) {
+                    signedParams.put(key, value);
+                }
+            });
 
             StringBuilder data = new StringBuilder();
-            for (String key : fieldNames) {
-                String value;
-                try {
-                    value = URLEncoder.encode(params.get(key), StandardCharsets.UTF_8);
-                } catch (Exception e) {
-                    value = params.get(key);
-                }
-                data.append(key).append('=').append(value).append('&');
+            signedParams.forEach((key, value) -> {
+                String encoded = URLEncoder.encode(value, StandardCharsets.UTF_8);
+                data.append(key).append('=').append(encoded).append('&');
+            });
+            if (data.length() > 0) {
+                data.setLength(data.length() - 1);
             }
-            data.setLength(data.length() - 1);
 
             String generatedHash = hmacSHA512(vnpHashSecret, data.toString());
 
-            return receivedHash != null && MessageDigest.isEqual(
-                    receivedHash.getBytes(StandardCharsets.UTF_8),
+            return MessageDigest.isEqual(
+                    receivedHash.trim().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8),
                     generatedHash.getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {
             log.warn("VNPay return validation failed", e);
@@ -131,9 +140,31 @@ public class VnPayServiceImpl implements VnPayService {
     }
 
     @Override
-    @Transactional
     public boolean verifyReturnAmount(Map<String, String> params, Order order) {
+        if (params == null || order == null || order.getTotalAmount() == null) {
+            return false;
+        }
         try {
+            String tmnCode = params.get("vnp_TmnCode");
+            if (tmnCode != null && !tmnCode.equals(vnpTmnCode)) {
+                log.warn("VNPay TMN code mismatch for orderId={}", order.getId());
+                return false;
+            }
+
+            Payment payment = order.getPayment();
+            if (payment == null) {
+                log.warn("VNPay return for order without payment: orderId={}", order.getId());
+                return false;
+            }
+
+            String expectedTxnRef = payment.getVnpayTxnRef();
+            String txnRef = params.get("vnp_TxnRef");
+            if (expectedTxnRef == null || !expectedTxnRef.equals(txnRef)) {
+                log.warn("VNPay txnRef mismatch for orderId={}: expected={}, returned={}",
+                        order.getId(), expectedTxnRef, txnRef);
+                return false;
+            }
+
             String vnpAmount = params.get("vnp_Amount");
             if (vnpAmount == null) {
                 log.warn("VNPay return missing vnp_Amount for orderId={}", order.getId());
@@ -141,7 +172,7 @@ public class VnPayServiceImpl implements VnPayService {
             }
 
             long returnedAmount = Long.parseLong(vnpAmount);
-            long expectedAmount = order.getTotalAmount().multiply(BigDecimal.valueOf(100)).longValue();
+            long expectedAmount = toMinorUnits(order.getTotalAmount());
 
             if (returnedAmount != expectedAmount) {
                 log.warn("VNPay amount mismatch for orderId={}: expected={}, returned={}",
@@ -149,19 +180,29 @@ public class VnPayServiceImpl implements VnPayService {
                 return false;
             }
 
-            // Persist transaction info from VNPay
-            if (order.getPayment() != null) {
-                Payment payment = order.getPayment();
-                payment.setVnpayTransactionNo(params.get("vnp_TransactionNo"));
-                payment.setVnpayResponseCode(params.get("vnp_ResponseCode"));
-                paymentRepository.save(payment);
-            }
-
             return true;
         } catch (NumberFormatException e) {
-            log.warn("VNPay amount parse error: {}", e.getMessage());
+            log.warn("VNPay amount parse error for orderId={}: {}", order.getId(), e.getMessage());
             return false;
         }
+    }
+
+    /** VND -> xu (x100), rounding half-up so fractional prices never truncate. */
+    private long toMinorUnits(BigDecimal amount) {
+        return amount.multiply(BigDecimal.valueOf(100))
+                .setScale(0, RoundingMode.HALF_UP)
+                .longValueExact();
+    }
+
+    /**
+     * TxnRef must be unique per payment attempt. Use the GMT+7 timestamp
+     * plus random digits instead of relying on 8 random digits alone
+     * (birthday collisions become likely after only a few thousand orders).
+     */
+    private String generateTxnRef() {
+        Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        return sdf.format(cal.getTime()) + getRandomNumber(6);
     }
 
     private String getRandomNumber(int len) {

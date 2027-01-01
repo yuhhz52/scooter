@@ -11,7 +11,7 @@ package com.yuhecom.shopecom.service;
  *   <li>Atomically deduct stock per variant.</li>
  *   <li>Persist Order, OrderItems, Payment.</li>
  *   <li>Clear cart items after successful commit.</li>
- *   <li>Initiate payment provider side-effects (Stripe / VNPay).</li>
+ *   <li>Initiate payment provider side-effects (VNPay).</li>
  * </ol>
  *
  * <p>This service is intentionally isolated from {@link DirectCheckoutService}

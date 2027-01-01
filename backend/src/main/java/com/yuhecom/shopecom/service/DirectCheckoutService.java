@@ -9,7 +9,7 @@ package com.yuhecom.shopecom.service;
  *   <li>Validate stock availability.</li>
  *   <li>Atomically deduct stock per variant.</li>
  *   <li>Persist Order, OrderItem, Payment.</li>
- *   <li>Initiate payment provider side-effects (Stripe / VNPay).</li>
+ *   <li>Initiate payment provider side-effects (VNPay).</li>
  * </ol>
  *
  * <p><b>Hard rule:</b> the cart must NEVER be touched by this flow. No reads,

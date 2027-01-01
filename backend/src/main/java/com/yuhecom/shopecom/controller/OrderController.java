@@ -40,13 +40,29 @@ public class OrderController {
 
     @GetMapping("/vnpay-return")
     public void vnpayReturn(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        Map<String, String[]> parameterMap = request.getParameterMap();
-        Map<String, String> params = new HashMap<>();
-        for (String key : parameterMap.keySet()) {
-            params.put(key, parameterMap.get(key)[0]);
-        }
-        String redirectUrl = orderService.buildVnPayRedirectUrl(params);
+        String redirectUrl = orderService.buildVnPayRedirectUrl(collectParams(request));
         response.sendRedirect(redirectUrl);
+    }
+
+    /**
+     * VNPay server-to-server IPN callback. VNPay calls this independently
+     * of the browser, so it is the authoritative payment confirmation.
+     * Register this URL on the VNPay merchant portal:
+     * https://<public-host>/api/orders/vnpay-ipn
+     */
+    @GetMapping("/vnpay-ipn")
+    public ResponseEntity<Map<String, String>> vnpayIpn(HttpServletRequest request) {
+        return ResponseEntity.ok(orderService.handleVnPayIpn(collectParams(request)));
+    }
+
+    private Map<String, String> collectParams(HttpServletRequest request) {
+        Map<String, String> params = new HashMap<>();
+        request.getParameterMap().forEach((key, values) -> {
+            if (values != null && values.length > 0) {
+                params.put(key, values[0]);
+            }
+        });
+        return params;
     }
 
     @PostMapping
@@ -216,16 +232,6 @@ public class OrderController {
         }
         boolean result = orderService.cancelOrder(id, principal);
         return ResponseEntity.ok(ApiResponse.<Boolean>builder().result(result).build());
-    }
-
-    @PatchMapping("/payments")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Map<String, String>>> updatePaymentStatus(
-            @RequestBody Map<String, String> body) {
-        String paymentIntentId = body.get("paymentIntentId");
-        String status = body.get("status");
-        Map<String, String> result = orderService.updateStatus(paymentIntentId, status);
-        return ResponseEntity.ok(ApiResponse.<Map<String, String>>builder().result(result).build());
     }
 
     @GetMapping("/me")

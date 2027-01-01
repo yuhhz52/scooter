@@ -8,9 +8,6 @@ import com.yuhecom.shopecom.entity.OrderStatus;
 import com.yuhecom.shopecom.exception.AppException;
 import com.yuhecom.shopecom.exception.BusinessException;
 import com.yuhecom.shopecom.mapper.OrderMapper;
-import com.yuhecom.shopecom.mapper.ProductMapper;
-import com.yuhecom.shopecom.mapper.ProductVariantMapper;
-import com.yuhecom.shopecom.mapper.UsersMapper;
 import com.yuhecom.shopecom.repository.OrderRepository;
 import com.yuhecom.shopecom.repository.ProductVariantRepository;
 import com.yuhecom.shopecom.service.impl.OrderServiceImpl;
@@ -43,25 +40,13 @@ public class OrderServiceCancelUnitTest {
     private ProductService productService;
 
     @Mock
-    private StripeService stripeService;
-
-    @Mock
     private VnPayService vnPayService;
 
     @Mock
     private EmailService emailService;
 
     @Mock
-    private ProductVariantMapper productVariantMapper;
-
-    @Mock
-    private ProductMapper productMapper;
-
-    @Mock
     private OrderMapper orderMapper;
-
-    @Mock
-    private UsersMapper usersMapper;
 
     @Mock
     private AppProperties appProperties;
@@ -86,13 +71,9 @@ public class OrderServiceCancelUnitTest {
                 orderRepository,
                 usersRepository,
                 productService,
-                stripeService,
                 vnPayService,
                 emailService,
-                productVariantMapper,
-                productMapper,
                 orderMapper,
-                usersMapper,
                 appProperties,
                 productVariantRepository,
                 couponService,
