@@ -1,613 +1,331 @@
-<div align="center">
+<a id="readme-top"></a>
 
-  <a href="https://horizonshop.io.vn">
-    <div>HORIZONSHOP</div>
+<!-- PROJECT SHIELDS -->
+<p align="center">
+  <a href="https://github.com/yuhhz52/scooter/graphs/contributors"><img src="https://img.shields.io/github/contributors/yuhhz52/scooter.svg?style=for-the-badge" alt="Người đóng góp"></a>
+  <a href="https://github.com/yuhhz52/scooter/forks"><img src="https://img.shields.io/github/forks/yuhhz52/scooter.svg?style=for-the-badge" alt="Forks"></a>
+  <a href="https://github.com/yuhhz52/scooter/stargazers"><img src="https://img.shields.io/github/stars/yuhhz52/scooter.svg?style=for-the-badge" alt="Stars"></a>
+  <a href="https://github.com/yuhhz52/scooter/issues"><img src="https://img.shields.io/github/issues/yuhhz52/scooter.svg?style=for-the-badge" alt="Issues"></a>
+</p>
+
+<!-- PROJECT LOGO -->
+<div align="center">
+  <a href="https://github.com/yuhhz52/scooter">
+    <img src="docs/horizon.svg" alt="Horizon" width="80" height="80">
   </a>
-
   <h1 align="center">HorizonShop</h1>
-
   <p align="center">
-    A full-stack e-commerce platform for premium electric scooters — production-ready
-    with Spring Boot 3, React 19, VNPay, OAuth2 Google, and a Cloudflare/DNS-friendly
-    custom domain (<code>horizonshop.io.vn</code>).
+    Cửa hàng scooter điện với tính năng chọn phiên bản xe, đặt hàng và thanh toán qua VNPay.
     <br />
-    <a href="https://horizonshop.io.vn"><strong>Live Demo »</strong></a>
-    ·
-    <a href="https://github.com/your-username/scooter/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/your-username/scooter/issues">Request Feature</a>
+    <a href="#getting-started"><strong>Chạy thử dự án »</strong></a>
+    <br /><br />
+    <a href="http://localhost:5175">Demo local</a>
+    &middot;
+    <a href="https://github.com/yuhhz52/scooter/issues/new?labels=bug">Báo lỗi</a>
+    &middot;
+    <a href="https://github.com/yuhhz52/scooter/issues/new?labels=enhancement">Đề xuất tính năng</a>
   </p>
-</div>
-
-<div align="center">
-
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![Java][java-shield]][java-url]
-[![Spring Boot][spring-shield]][spring-url]
-[![React][react-shield]][react-url]
-[![Vite][vite-shield]][vite-url]
-
 </div>
 
 <!-- TABLE OF CONTENTS -->
 <details>
-  <summary>Table of Contents</summary>
+  <summary>Mục lục</summary>
   <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
+    <li><a href="#about-the-project">Giới thiệu</a>
       <ul>
-        <li><a href="#highlights">Highlights</a></li>
-        <li><a href="#built-with">Built With</a></li>
+        <li><a href="#built-with">Công nghệ</a></li>
+        <li><a href="#structure">Cấu trúc thư mục</a></li>
       </ul>
     </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
+    <li><a href="#getting-started">Bắt đầu</a>
       <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#quick-start-with-docker">Quick Start (Docker)</a></li>
-        <li><a href="#manual-local-development">Manual Local Development</a></li>
-        <li><a href="#environment-variables">Environment Variables</a></li>
+        <li><a href="#prerequisites">Yêu cầu</a></li>
+        <li><a href="#installation">Cài đặt</a></li>
+        <li><a href="#environment">Biến môi trường</a></li>
       </ul>
     </li>
-    <li><a href="#usage">Usage</a></li>
-    <li>
-      <a href="#deployment">Deployment</a>
+    <li><a href="#usage">Hướng dẫn sử dụng</a>
+      <ul>
+        <li><a href="#commands">Lệnh thường dùng</a></li>
+        <li><a href="#testing">Kiểm thử</a></li>
+      </ul>
     </li>
-    <li><a href="#project-structure">Project Structure</a></li>
-    <li><a href="#api-surface">API Surface</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
+    <li><a href="#roadmap">Lộ trình</a></li>
+    <li><a href="#contributing">Đóng góp</a>
+      <ul>
+        <li><a href="#security">Bảo mật</a></li>
+      </ul>
+    </li>
+    <li><a href="#license">Giấy phép</a></li>
+    <li><a href="#contact">Liên hệ</a></li>
+    <li><a href="#acknowledgments">Ghi nhận</a></li>
   </ol>
 </details>
 
----
+<!-- ABOUT THE PROJECT -->
+<a id="about-the-project"></a>
 
-## About The Project
+## Giới thiệu
 
-**HorizonShop** is a complete e-commerce platform specialised in
-**premium electric scooters** (Kukirin, Dualtron, Teverun, Rovoron, Kuickwheel…).
-The codebase ships two production-ready applications inside one monorepo:
+HorizonShop kết nối hai phần của một cửa hàng xe điện. Khách hàng có thể chọn xe theo thương hiệu, kiểm tra thông số và đặt mua. Đội ngũ cửa hàng quản lý danh mục, hình ảnh và đơn hàng trên cùng hệ thống.
 
-| Layer    | Stack                                              | Role                                                                 |
-| -------- | -------------------------------------------------- | -------------------------------------------------------------------- |
-| Frontend | React 19 · Vite 6 · Redux Toolkit · MUI 7 · Tailwind 4 | Customer-facing store, cart, checkout, account portal, admin SPA  |
-| Backend  | Spring Boot 3.5 · Java 21 · JPA · Flyway · Spring Security | REST API, JWT auth, payments, scheduler jobs, admin endpoints |
+- **Tài khoản** — Đăng ký, đăng nhập bằng email hoặc Google, quản lý hồ sơ và địa chỉ giao hàng.
+- **Sản phẩm** — Duyệt bộ sưu tập theo thương hiệu, lọc sản phẩm, xem ảnh, thông số kỹ thuật, màu sắc và phiên bản xe.
+- **Mua hàng** — Thêm sản phẩm vào giỏ hoặc mua ngay, thanh toán khi nhận hàng (COD) hoặc qua VNPay.
+- **Đơn hàng** — Xem lịch sử, theo dõi trạng thái và hủy đơn khi đủ điều kiện.
+- **Quản trị** — Quản lý danh mục, sản phẩm và hình ảnh, xem danh sách khách hàng và đơn hàng tại `/admin` với quyền `ROLE_ADMIN`.
 
-> The whole system targets a **managed cloud deployment** (no self-hosted CI):
-> Supabase (Postgres), Upstash (managed Redis), Railway (backend JAR), Vercel
-> (frontend static build). You can bring it up with **zero** Docker on your
-> laptop and **zero** GitHub Actions in production.
+<a id="built-with"></a>
 
-### Highlights
+### Công nghệ
 
-- 🛒 **Storefront & Cart** — anonymous-cart cookie sessions, login-magic merge
-  on sign-in, multi-variant products with stock, color/size/spec filters,
-  range slider, price filter, multilingual copy (EN/VI).
-- 🔐 **Auth** — JWT (access + refresh) with Redis-backed token blacklist,
-  Google OAuth2, email verification, BCrypt, replay protection
-  (`X-Idempotency-Key` on every mutation).
-- 💳 **Payments** — VNPay (domestic gateway),
-  Cart-based and Buy-Now flows, abandoned-order scheduler restores stock.
-- 🧑‍💼 **Admin** — protected routes (`ROLE_ADMIN`), product CRUD, categories,
-  banners, orders, user list, file uploads, react-admin ready.
-- 🌍 **i18n** — built-in `I18nProvider` + `useTranslation`, ships with full
-  `en.json` / `vi.json` dictionaries, persisted in `localStorage`.
-- 🛡️ **Hardening** — Bucket4j rate-limit filter (login/checkout/cart),
-  CSRF-safe cookie sessions, same-site OAuth2 cookies, helmet-grade headers,
-  central `GlobalExceptionHandler` + `ErrorCode` enum.
-- 📈 **Observability** — Spring Actuator (`/actuator/health`, `/metrics`,
-  Prometheus, liveness/readiness probes), structured logs, request tracing.
-- 🚀 **Deploy** — Railway (Dockerfile multi-stage), Vercel (`vercel.json`),
-  Supabase + Upstash-managed services, no CI/CD pipeline required.
+| Thành phần | Công nghệ |
+| --- | --- |
+| Frontend | React 19, JavaScript, Vite 6, React Router 7, Redux Toolkit |
+| Giao diện | Tailwind CSS 4, Material UI, React Admin |
+| Backend | Java 21, Spring Boot 3.5, Spring Data JPA, Maven Wrapper |
+| Xác thực | Spring Security, JWT, Google OAuth 2.0 |
+| Cơ sở dữ liệu | PostgreSQL 16, Flyway |
+| Cache | Redis 7 |
+| Thanh toán và email | VNPay, SMTP |
+| Kiểm thử | JUnit 5, Mockito, Spring MockMvc, Playwright |
+| Hạ tầng | Docker, Docker Compose, Nginx |
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+<a id="structure"></a>
 
-### Built With
+### Cấu trúc thư mục
 
-#### Frontend
+<details>
+<summary>Xem cấu trúc backend và frontend</summary>
 
-* [![React][react-shield]][react-url]
-* [![Vite][vite-shield]][vite-url]
-* [![Redux][redux-shield]][redux-url]
-* [![MUI][mui-shield]][mui-url]
-* [![Tailwind][tailwind-shield]][tailwind-url]
-* [![Axios][axios-shield]][axios-url]
-* [![React Router][router-shield]][router-url]
-* [![react-admin][ra-shield]][ra-url]
+```text
+.
+├── backend/
+│   ├── src/main/
+│   │   ├── java/com/yuhecom/shopecom/
+│   │   │   ├── auth/            # Đăng nhập và phân quyền
+│   │   │   ├── controller/      # REST API
+│   │   │   ├── service/         # Xử lý nghiệp vụ
+│   │   │   ├── repository/      # Truy vấn dữ liệu
+│   │   │   └── entity/          # Mô hình dữ liệu JPA
+│   │   └── resources/
+│   │       └── db/migration/    # Flyway và dữ liệu mẫu
+│   ├── src/test/                # Kiểm thử backend
+│   ├── uploads/                 # Hình ảnh tải lên
+│   └── pom.xml
+├── frontend/
+│   ├── src/
+│   │   ├── app/                 # Router và Redux store
+│   │   ├── core/                # Cấu hình và HTTP client
+│   │   ├── features/            # Cửa hàng, tài khoản, checkout, quản trị
+│   │   ├── services/            # Các hàm gọi API
+│   │   └── shared/              # Component và tiện ích dùng chung
+│   └── package.json
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
 
-#### Backend
+</details>
 
-* [![Java][java-shield]][java-url] (JDK 21)
-* [![Spring Boot][spring-shield]][spring-url]
-* [![Spring Security][security-shield]][security-url]
-* [![Hibernate][hibernate-shield]][hibernate-url]
-* [![Flyway][flyway-shield]][fly-url]
-* [![JWT][jwt-shield]][jwt-url]
-* [![PostgreSQL][postgres-shield]][postgres-url]
-* [![Redis][redis-shield]][redis-url]
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
-#### Tooling
+<!-- GETTING STARTED -->
+<a id="getting-started"></a>
 
-* [![Maven][maven-shield]][maven-url]
-* [![npm][npm-shield]][npm-url]
-* [![Docker][docker-shield]][docker-url]
-* [![Railway][railway-shield]][railway-url]
-* [![Vercel][vercel-shield]][vercel-url]
-* [![Supabase][supabase-shield]][supabase-url]
-* [![Upstash][upstash-shield]][upstash-url]
+## Bắt đầu
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+Chạy PostgreSQL và Redis bằng Docker Compose. Backend và frontend chạy ở hai terminal riêng.
 
----
+<a id="prerequisites"></a>
 
-## Getting Started
+### Yêu cầu
 
-Clone the repo and pick **one** of the two local paths below: Docker (easiest)
-or manual split (closest to production).
+Môi trường phát triển đề xuất gồm JDK 21, Node.js 22, npm, Docker và Docker Compose từ v2.24. Dự án đã có Maven Wrapper.
 
-### Prerequisites
+<a id="installation"></a>
 
-You need **either** Docker, **or** both toolchains locally:
+### Cài đặt
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop) **and**
-  [Docker Compose v2](https://docs.docker.com/compose/) (recommended)
-- *Or:* JDK 21 · Maven 3.9+ · Node.js 20+ · PostgreSQL 16 · Redis 7
+**1. Tải mã nguồn và tạo file cấu hình**
 
-A SMTP mail account and a VNPay sandbox account are
-optional for full feature coverage but required for payment flows.
-
-### Quick Start (Docker)
-
-> One command brings up Postgres, Redis, the backend JAR, and the Nginx
-> frontend — all wired together on a private bridge network.
-
-```sh
-# 1. Copy the root template and fill in your secrets
+```bash
+git clone https://github.com/yuhhz52/scooter.git
+cd scooter
 cp .env.example .env
-
-# 2. Spin everything up (first run takes a few minutes for Maven/Node)
-docker compose up -d --build
-
-# 3. Watch logs until you see "Started ShopecomApplication"
-docker compose logs -f backend
+cp frontend/.env.example frontend/.env
 ```
 
-Once both services report healthy:
+Điền các [biến môi trường](#environment) trước khi chạy ứng dụng. Đặt `DB_PASSWORD` trùng với `POSTGRES_PASSWORD` và tạo hai khóa JWT riêng.
 
-| Service     | URL                            |
-| ----------- | ------------------------------ |
-| Storefront  | http://localhost:5175          |
-| REST API    | http://localhost:8080          |
-| Swagger UI  | http://localhost:8080/v1/swagger-ui  |
-| Actuator    | http://localhost:8080/actuator |
+**2. Khởi động PostgreSQL, Redis và backend**
 
-To **tear it all down** (keep volumes):
+> [!IMPORTANT]
+> Dùng cơ sở dữ liệu riêng cho môi trường phát triển. Khi Spring Boot khởi động, Flyway tự cập nhật cấu trúc bảng và nạp dữ liệu mẫu. Migration V901 có lệnh xóa dữ liệu và tạo tài khoản quản trị mẫu.
 
-```sh
-docker compose down
-```
-
-To **nuke state** (drop Postgres + Redis volumes):
-
-```sh
-docker compose down -v
-```
-
-### Manual Local Development
-
-Use this path if you want a hot-reload experience that mirrors production
-(Railway/Vercel):
-
-#### Terminal 1 — Backend (Spring Boot)
-
-```sh
-# from repo root: cp .env.example .env  (single shared file, then edit values)
+```bash
+docker compose up -d --wait postgres redis
 cd backend
-./mvnw spring-boot:run
+sh ./mvnw spring-boot:run
 ```
 
-The backend expects a real Postgres + Redis. The fastest way:
+**3. Khởi động frontend**
 
-```sh
-docker run -d --name shop-pg     -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16-alpine
-docker run -d --name shop-redis  -p 6379:6379 redis:7-alpine
-```
+Mở terminal thứ hai tại thư mục gốc của dự án.
 
-Then set in `/.env` (repo root — backend reads it via `spring-dotenv`, compose reads it too):
-
-```env
-DB_URL=jdbc:postgresql://localhost:5432/postgres
-DB_USERNAME=postgres
-DB_PASSWORD=postgres
-REDIS_HOST=localhost
-REDIS_PORT=6379
-```
-
-Flyway will auto-run every migration in `src/main/resources/db/migration`
-on first boot.
-
-#### Terminal 2 — Frontend (Vite)
-
-```sh
+```bash
 cd frontend
-cp .env.example .env          # set VITE_API_BASE_URL=http://localhost:8080
-npm install
+npm ci
 npm run dev
 ```
 
-Vite is configured with `@`-style aliases (`@features`, `@shared`, `@app`, …)
-and a proxy that forwards `/api/**` to the backend, so the frontend can
-talk to it cross-origin-free during development.
+<a id="environment"></a>
 
-### Environment Variables
+### Biến môi trường
 
-> **Never commit real secrets.** The root `.env` is the single source for
-> backend + compose (`frontend/.env` holds only the public `VITE_*` var).
-> All `.env*` files are git-ignored except the `.example` templates.
+Backend và Docker Compose dùng file `.env` ở thư mục gốc. Frontend dùng `frontend/.env`. Xem đầy đủ trong [mẫu backend và Compose](.env.example) và [mẫu frontend](frontend/.env.example).
 
-#### Root `.env` (used by `docker-compose.yml`)
+| Biến | Mô tả | Ví dụ hoặc nguồn giá trị |
+| --- | --- | --- |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Khởi tạo PostgreSQL trong Docker | `shopecom`, `postgres`, mật khẩu local |
+| `DB_URL` | Kết nối JDBC khi chạy backend trên máy | `jdbc:postgresql://localhost:5432/shopecom` |
+| `DB_USERNAME`, `DB_PASSWORD` | Tài khoản kết nối từ Spring Boot | Khớp với tài khoản PostgreSQL |
+| `REDIS_HOST`, `REDIS_PORT` | Kết nối Redis | `localhost`, `6379` |
+| `JWT_AUTH_SECRET`, `JWT_REFRESH_SECRET` | Khóa ký access token và refresh token | Chạy `openssl rand -base64 48` riêng cho từng khóa |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Đăng nhập Google | Google Cloud Console |
+| `APP_BASE_URL`, `APP_CORS_ORIGINS` | Địa chỉ cửa hàng và các origin được phép | `http://localhost:5175` |
+| `APP_OAUTH2_REDIRECT_URI` | Trang React sau khi đăng nhập Google | `http://localhost:5175/oauth2/callback` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Gửi email giao dịch | Nhà cung cấp SMTP |
+| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | Mã website và khóa ký giao dịch | VNPay Sandbox |
+| `VNPAY_RETURN_URL` | Địa chỉ nhận kết quả thanh toán qua trình duyệt | `http://localhost:8080/api/orders/vnpay-return` |
+| `VITE_API_BASE_URL` | Địa chỉ backend trong `frontend/.env` | `http://localhost:8080` |
 
-| Variable          | Required | Example                                | Notes                          |
-| ----------------- | -------- | -------------------------------------- | ------------------------------ |
-| `POSTGRES_DB`     | yes      | `shopecom`                             | Bootstraps the Postgres image  |
-| `POSTGRES_USER`   | yes      | `postgres`                             |                                |
-| `POSTGRES_PASSWORD` | yes    | `change-me`                            |                                |
-| `POSTGRES_PORT`   | no       | `5432`                                 |                                |
-| `REDIS_PORT`      | no       | `6379`                                 |                                |
-| `REDIS_PASSWORD`  | no       | *(empty)*                              |                                |
-| `SERVER_PORT`     | no       | `8080`                                 |                                |
-| `FRONTEND_PORT`   | no       | `5175`                                 |                                |
+Khi chạy theo hướng dẫn trên, đăng ký `http://localhost:8080/login/oauth2/code/google` làm redirect URI trong Google Cloud. Sau khi xử lý mã đăng nhập, Spring chuyển trình duyệt về `APP_OAUTH2_REDIRECT_URI`.
 
-#### Backend variables (same root `.env`)
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
-Spring Boot reads the same root `.env` via the [`spring-dotenv`](https://github.com/paulschwarz/spring-dotenv)
-plugin (`backend/src/main/resources/.env.properties` points it at `../.env`).
-There is no `backend/.env`. On the server, put production values in
-`/.env.production` (git-ignored) or inject them as real environment
-variables.
+<!-- USAGE -->
+<a id="usage"></a>
 
-| Group        | Variable(s)                                                                        |
-| ------------ | ---------------------------------------------------------------------------------- |
-| Database     | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`                                             |
-| Redis        | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_TLS`                          |
-| Mail (SMTP)  | `MAIL_USERNAME`, `MAIL_PASSWORD`                                                    |
-| Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                         |
-| JWT          | `JWT_AUTH_SECRET`, `JWT_REFRESH_SECRET`                                            |
-| App URLs     | `APP_URL`, `APP_BASE_URL`, `ORDER_CONFIRMED_URL`, `APP_OAUTH2_REDIRECT_URI`        |
-| CORS         | `APP_CORS_ORIGINS` (comma-separated)                                              |
-| Cookies      | `APP_COOKIE_DOMAIN`, `APP_COOKIE_SAMESITE`, `APP_COOKIE_SECURE`                    |
-| VNPay        | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL`, `VNPAY_RETURN_URL`         |
-| Uploads      | `UPLOAD_DIR` (`uploads` by default)                                                |
+## Hướng dẫn sử dụng
 
-#### `frontend/.env`
+Sau khi cả hai ứng dụng khởi động, mở [danh sách sản phẩm](http://localhost:5175/products), chọn một mẫu xe và phiên bản, rồi thêm vào [giỏ hàng](http://localhost:5175/cart-items). Để thử đặt hàng khi chưa cấu hình VNPay, chọn thanh toán khi nhận hàng (COD).
 
-| Variable               | Default                          | Notes                            |
-| ---------------------- | -------------------------------- | -------------------------------- |
-| `VITE_API_BASE_URL`    | `http://localhost:8080`          | Empty string → relative URLs     |
+| Dịch vụ | Địa chỉ local |
+| --- | --- |
+| Cửa hàng | [localhost:5175](http://localhost:5175) |
+| Quản trị | [localhost:5175/admin](http://localhost:5175/admin) |
+| API sản phẩm | [localhost:8080/api/products](http://localhost:8080/api/products) |
+| Swagger UI | [localhost:8080/v1/swagger-ui](http://localhost:8080/v1/swagger-ui) |
+| Trạng thái backend | [localhost:8080/actuator/health](http://localhost:8080/actuator/health) |
+<a id="commands"></a>
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+### Lệnh thường dùng
 
----
+| Thư mục | Lệnh | Chức năng |
+| --- | --- | --- |
+| Gốc | `docker compose up -d --wait postgres redis` | Khởi động PostgreSQL và Redis |
+| Gốc | `docker compose ps` | Xem trạng thái container |
+| Gốc | `docker compose stop postgres redis` | Dừng hai dịch vụ dữ liệu |
+| `backend/` | `sh ./mvnw spring-boot:run` | Chạy Spring Boot |
+| `backend/` | `sh ./mvnw test` | Chạy kiểm thử backend |
+| `backend/` | `sh ./mvnw clean verify` | Biên dịch, kiểm thử và đóng gói JAR |
+| `frontend/` | `npm run dev` | Chạy Vite |
+| `frontend/` | `npm run lint` | Kiểm tra mã nguồn bằng ESLint |
+| `frontend/` | `npm run build` | Tạo bản build trong `dist/` |
+| `frontend/` | `npm run test:e2e` | Chạy Playwright với backend kiểm thử đã chuẩn bị |
+| `frontend/` | `npm run preview` | Xem thử bản build |
 
-## Usage
+<a id="testing"></a>
 
-Walk through the store from a clean DB:
+### Kiểm thử
 
-```sh
-# 1. Make sure both services are running (Docker or manual)
-docker compose ps            # → both postgres & redis must be "healthy"
+Trước khi tạo Pull Request, trỏ backend tới cơ sở dữ liệu kiểm thử riêng và chạy từ thư mục gốc.
 
-# 2. Apply Flyway seed data (auto-runs on backend start)
-docker compose logs backend | grep "Started ShopecomApplication"
-
-# 3. Open the store and the admin
-open http://localhost:5175                # storefront
-open http://localhost:5175/admin          # react-admin (login as seeded admin)
+```bash
+(cd backend && sh ./mvnw clean verify)
+(cd frontend && npm run lint)
+(cd frontend && npm run build)
 ```
 
-Default local credentials are seeded by Flyway (`V901__seed_full.sql`);
-in **production** these are disabled — create your admin via the registration
-flow or directly in `psql`.
+Bộ [kiểm thử backend](backend/src/test) bao gồm xử lý đơn hàng, VNPay, ánh xạ dữ liệu và xử lý ngoại lệ. [Bộ E2E Playwright](frontend/e2e/checkout.spec.js) đặt đơn COD từ trang sản phẩm qua hai luồng **Mua ngay** và **Giỏ hàng**. Mỗi test đối chiếu mã đơn hiển thị với lịch sử đơn trên API, kiểm tra sản phẩm, số lượng, phương thức thanh toán và tổng tiền dương.
 
-The storefront accepts guest carts, anonymous checkout, Google OAuth, and
-email/verification-code registration. Toggle the language from the footer
-(EN/VI) and reload — the choice persists in `localStorage`.
+[GitHub Actions](.github/workflows/pull-request.yml) chạy Maven verify, ESLint, Vite build và Playwright trên Pull Request. Workflow khởi tạo PostgreSQL và Redis riêng, dùng [cấu hình kiểm thử](frontend/e2e/test.env) và [dữ liệu mẫu](frontend/e2e/seed.sql). Các giá trị này chỉ dành cho môi trường kiểm thử tạm thời.
 
-### Useful npm scripts (frontend)
+Khi thay đổi luồng mua hàng, kiểm tra cả mua ngay và thanh toán từ giỏ hàng. Với VNPay Sandbox, thử giao dịch thành công và giao dịch bị hủy, sau đó đối chiếu trạng thái đơn trong tài khoản khách hàng.
 
-```sh
-npm run dev        # vite dev server on :5175 with HMR
-npm run build      # production bundle into ./dist
-npm run preview    # serve the production bundle locally
-npm run lint       # eslint with the React + hooks plugins
-```
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
-### Useful Maven tasks (backend)
+<!-- ROADMAP -->
+<a id="roadmap"></a>
 
-```sh
-./mvnw spring-boot:run                            # local dev
-./mvnw clean package -DskipTests                  # build the JAR
-./mvnw test                                       # unit tests
-./mvnw flyway:migrate                             # apply DB migrations
-./mvnw spring-boot:build-image                    # build the OCI image
-```
+## Lộ trình
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+- [x] Danh mục, bộ sưu tập và biến thể sản phẩm
+- [x] Giỏ hàng, mua ngay, COD và VNPay
+- [x] Đăng nhập Google và quản lý tài khoản
+- [x] Kiểm thử đầu cuối cho luồng mua ngay và đặt hàng từ giỏ với COD
+- [x] Tự động chạy kiểm thử backend và kiểm tra frontend trên Pull Request
 
----
+Xem [danh sách issue][issues-url] để theo dõi lỗi và đề xuất mới.
 
-## Deployment
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
-> **No CI/CD.** Both targets pick up the latest commit on push (Railway watches
-> the `backend/` subdirectory, Vercel reads `vercel.json` at the repo root).
-> Promotion is purely **commit → push → auto-deploy**.
+<!-- CONTRIBUTING -->
+<a id="contributing"></a>
 
-Topology you'll end up with:
+## Đóng góp
 
-```
-                           ┌──────────────────────────────┐
-                           │     horizonshop.io.vn        │
-                           │   (Vercel static frontend)   │
-                           └──────────────┬───────────────┘
-                                          │  HTTPS /api/*
-                                          ▼
-                           ┌──────────────────────────────┐
-                           │   api.horizonshop.io.vn      │
-                           │  (Railway backend container) │
-                           └───────┬─────────────┬────────┘
-                                   │             │
-                          JDBC over │             │ Lettuce TLS
-                                   ▼             ▼
-              ┌──────────────────────┐  ┌──────────────────────┐
-              │ Supabase Pooler (5432)│  │ Upstash Redis (TLS)  │
-              └──────────────────────┘  └──────────────────────┘
-```
+1. Tạo nhánh từ `main` theo dạng `feat/ten-tinh-nang` hoặc `fix/ten-loi`.
+2. Viết commit theo Conventional Commits, ví dụ `fix(cart): recalculate total after quantity change`.
+3. Chạy các bước [kiểm thử](#testing) liên quan.
+4. Mở Pull Request vào `main`, mô tả thay đổi, kết quả kiểm thử và đính kèm ảnh nếu có thay đổi giao diện.
 
-At your DNS provider (Cloudflare, TuanHost, vHost, etc.) add:
+<a id="security"></a>
 
-| Type  | Name                     | Value / Target                                  | Proxy       |
-| ----- | ------------------------ | ----------------------------------------------- | ----------- |
-| `A`   | `horizonshop.io.vn`      | Vercel IP (`76.76.21.21`)                       | DNS only    |
-| `CNAME` | `www.horizonshop.io.vn`| `cname.vercel-dns.com`                          | DNS only    |
-| `CNAME` | `api.horizonshop.io.vn`| `<container>-<hash>.up.railway.app` (Railway CNAME) | DNS only |
+### Bảo mật
 
-After propagation:
+- Không commit file `.env`, mật khẩu hoặc khóa API. Chỉ đưa cấu hình công khai vào các biến `VITE_*`.
+- Không đưa thông tin khách hàng, token hoặc chi tiết lỗ hổng lên issue công khai.
+- Nếu phát hiện lỗ hổng, liên hệ riêng với người duy trì dự án. Repo chưa công bố địa chỉ email bảo mật riêng.
 
-- `https://horizonshop.io.vn` — Vercel SPA
-- `https://api.horizonshop.io.vn` — Railway container
-- `https://horizonshop.io.vn/v1/swagger-ui` — bundled Swagger UI
+### Người đóng góp
 
-> Don't forget to whitelist the production origins in
-> `APP_CORS_ORIGINS` (already set in `/.env.production` on the server).
+[Xem các thành viên và lịch sử đóng góp trên GitHub][contributors-url].
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
----
+<!-- LICENSE -->
+<a id="license"></a>
 
-## Project Structure
+## Giấy phép
 
-```text
-scooter/
-├── backend/                         # Spring Boot 3 / Java 21
-│   ├── src/main/java/com/yuhecom/shopecom
-│   │   ├── ShopecomApplication.java # @EnableScheduling + @EnableAsync
-│   │   ├── auth/                    # JWT, OAuth2 Google, registration, blacklist
-│   │   ├── config/                  # rate-limit, CSRF, AppProperties, Swagger
-│   │   ├── controller/              # REST controllers
-│   │   ├── dto/                     # request/response payloads
-│   │   ├── entity/                  # JPA entities (Product, Order, Cart…)
-│   │   ├── exception/               # GlobalExceptionHandler, ErrorCode
-│   │   ├── mapper/                  # MapStruct DTO ↔ Entity
-│   │   ├── repository/              # Spring Data JPA repositories
-│   │   ├── scheduler/               # abandoned order + cart cleanup jobs
-│   │   ├── service/ (+ impl/)       # business logic, VNPay
-│   │   └── specification/           # JPA criteria / query specs
-│   ├── src/main/resources
-│   │   ├── application*.yaml        # default + docker + production profiles
-│   │   ├── db/migration/V9xx__*.sql # Flyway schema + seed migrations
-│   │   └── static/                  # served at /
-│   ├── Dockerfile                   # multi-stage Temurin build → JRE runtime
-│   └── pom.xml
-├── frontend/                        # React 19 + Vite 6 SPA
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── App.jsx              # bootstrap page (HomeScooter)
-│   │   │   ├── providers/           # Redux, theme, I18nProvider
-│   │   │   ├── router.jsx           # createBrowserRouter
-│   │   │   └── store/               # Redux slices (cart, auth, user, …)
-│   │   ├── core/api/                # axios clients, CSRF, endpoint map
-│   │   ├── core/config/env.js       # Vite env reader
-│   │   ├── data/                    # static mocks + content.json
-│   │   ├── features/
-│   │   │   ├── account/             # Profile, Orders, Addresses
-│   │   │   ├── admin/               # react-admin SPA
-│   │   │   ├── auth/                # Login, Register, VerifyCode, OAuth2 callback
-│   │   │   ├── cart/                # Cart page
-│   │   │   ├── catalog/             # PLP, PDP, filters, drawrers
-│   │   │   ├── checkout/            # CartCheckout, BuyNowCheckout
-│   │   │   ├── contact/             # Contact page
-│   │   │   ├── footer/              # Footer with language switcher
-│   │   │   ├── home/                # HomeScooter + 14 sub-sections
-│   │   │   ├── navigation/          # top nav with dropdowns
-│   │   │   ├── order/               # order-confirmed display
-│   │   │   └── shop/                # generic shop pages (shops)
-│   │   ├── shared/
-│   │   │   ├── components/          # Carousel, Filters, Hero, Timeline, …
-│   │   │   ├── i18n/                # I18nProvider, useTranslation, en/vi dicts
-│   │   │   ├── styles/              # global CSS, modal.js
-│   │   │   └── utils/               # price-format, jwt-helper, slug, …
-│   │   ├── hooks/api/               # useAuth, useProducts, useCategories…
-│   │   ├── services/                # axios-backed API services
-│   │   └── main.jsx                 # React root mount
-│   ├── Dockerfile                   # Node build → nginx static
-│   ├── nginx.conf                   # SPA-friendly try_files
-│   ├── vercel.json                  # SPA rewrite → index.html
-│   └── package.json
-├── docker-compose.yml               # postgres + redis + backend + frontend
-├── .env.example                     # single env template (root .env for backend + compose)
-├── .github/                         # local agent hooks (not CI)
-└── README.md                        # ← you are here
-```
+Kho mã nguồn chưa có tệp `LICENSE`. Hãy liên hệ với chủ sở hữu để xác nhận quyền sử dụng và phân phối lại mã nguồn.
 
-> **Conventions**
-> - Backend package is strictly `repository` (never `reponsitory`); add new
->   JPA repositories inside `com.yuhecom.shopecom.repository`.
-> - Frontend aliases (`@features`, `@shared`, `@app`, `@hooks`, `@services`,
->   `@core`, `@data`, `@assets`) are enforced by `vite.config.js`.
-> - Conventional Commits in English: `feat:`, `fix:`, `refactor:`, `docs:`,
->   `chore:`, `test:`.
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+<!-- CONTACT -->
+<a id="contact"></a>
 
----
+## Liên hệ
 
-## Roadmap
+- Chủ sở hữu dự án — [@yuhhz52](https://github.com/yuhhz52)
+- Mã nguồn — [yuhhz52/scooter](https://github.com/yuhhz52/scooter)
+- Góp ý và báo lỗi thông thường — [GitHub Issues][issues-url]
 
-- [x] Storefront with PLP, PDP, color/size/spec filters, range slider
-- [x] Anonymous-cart cookie + merge-on-login
-- [x] JWT auth (access + refresh) with Redis blacklist
-- [x] Google OAuth2 + email/verification registration
-- [x] VNPay payment flow (+ COD)
-- [x] Cart-based *and* Buy-Now checkout with `X-Idempotency-Key`
-- [x] Vietnam region address book (province / ward)
-- [x] Admin SPA for products, categories, banners, orders, users, files
-- [x] i18n with EN / VI dictionaries persisted in `localStorage`
-- [x] Rate limiting + CSRF-safe cookie sessions
-- [x] Flyway-managed schema migrations
-- [x] Scheduled jobs (abandoned orders, anonymous-cart expiry)
-- [x] Spring Actuator (health, Prometheus metrics)
-- [x] Swagger UI / OpenAPI 3 documentation
-- [x] Railway + Vercel deployment, zero CI/CD
-- [x] Supabase + Upstash managed services
-- [ ] Product reviews + ratings
-- [ ] Wishlist persistence across devices
-- [ ] Background image optimisation / responsive srcset
-- [ ] Web push notifications for abandoned-cart recovery
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
-See the [open issues][issues-url] for a full list of proposed features
-(and known issues).
+<!-- ACKNOWLEDGMENTS -->
+<a id="acknowledgments"></a>
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+## Ghi nhận
 
----
+- [Best-README-Template](https://github.com/othneildrew/Best-README-Template) của Othneil Drew cung cấp bố cục cho tài liệu này.
+- [Shields.io](https://shields.io/) cung cấp các huy hiệu GitHub.
+- [React Admin](https://marmelab.com/react-admin/) cung cấp các thành phần giao diện quản trị.
 
-## Contributing
+<p align="right">(<a href="#readme-top">Về đầu trang</a>)</p>
 
-Contributions make the open-source community such an amazing place to learn,
-inspire and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes using [Conventional Commits](https://www.conventionalcommits.org/)
-   (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request back to `main`
-
-### Top contributors
-Yuhhz52
-<p align="right">(<a href="#top">back to top</a>)</p>
-
----
-
-## License
-
-Distributed under the **MIT License**. See `LICENSE` for more information.
-(If you prefer a different license — Unlicense, Apache-2.0, GPL-3.0 — change
-this section accordingly.)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
----
-
-## Contact
-
-Project Link: [https://github.com/your-username/scooter](https://github.com/your-username/scooter)
-Production: [https://horizonshop.io.vn](https://horizonshop.io.vn)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
----
-
-## Acknowledgments
-
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-  by Othneil Drew — the template this README is built on.
-* [Spring Boot Reference](https://spring.io/projects/spring-boot)
-* [Vite](https://vitejs.dev/) & [React](https://react.dev/)
-* [react-admin](https://marmelab.com/react-admin/) — admin SPA scaffolding.
-* [VNPay](https://sandbox.vnpayment.vn/) —
-  payment integrations.
-* [Supabase](https://supabase.com/docs), [Upstash](https://docs.upstash.com/),
-  [Railway](https://docs.railway.app/), [Vercel](https://vercel.com/docs) —
-  managed-cloud foundations.
-* [Img Shields](https://shields.io) for the badge set.
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-<!-- MARKDOWN LINKS & IMAGES -->
-[contributors-shield]: https://img.shields.io/github/contributors/your-username/scooter.svg?style=for-the-badge
-[contributors-url]: https://github.com/your-username/scooter/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/your-username/scooter.svg?style=for-the-badge
-[forks-url]: https://github.com/your-username/scooter/network/members
-[stars-shield]: https://img.shields.io/github/stars/your-username/scooter.svg?style=for-the-badge
-[stars-url]: https://github.com/your-username/scooter/stargazers
-[issues-shield]: https://img.shields.io/github/issues/your-username/scooter.svg?style=for-the-badge
-[issues-url]: https://github.com/your-username/scooter/issues
-[license-shield]: https://img.shields.io/github/license/your-username/scooter.svg?style=for-the-badge
-[license-url]: https://github.com/your-username/scooter/blob/master/LICENSE
-
-[java-shield]: https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white
-[java-url]: https://openjdk.org/projects/jdk/21/
-[spring-shield]: https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white
-[spring-url]: https://spring.io/projects/spring-boot
-[security-shield]: https://img.shields.io/badge/Spring%20Security-6DB33F?style=for-the-badge&logo=spring-security&logoColor=white
-[security-url]: https://spring.io/projects/spring-security
-[hibernate-shield]: https://img.shields.io/badge/Hibernate-59666C?style=for-the-badge&logo=hibernate&logoColor=white
-[hibernate-url]: https://hibernate.org/
-[flyway-shield]: https://img.shields.io/badge/Flyway-CC0200?style=for-the-badge&logo=flyway&logoColor=white
-[fly-url]: https://flywaydb.org/
-[jwt-shield]: https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white
-[jwt-url]: https://jwt.io/
-[postgres-shield]: https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql&logoColor=white
-[postgres-url]: https://www.postgresql.org/
-[redis-shield]: https://img.shields.io/badge/Redis-7-DC382D?style=for-the-badge&logo=redis&logoColor=white
-[redis-url]: https://redis.io/
-[maven-shield]: https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apache-maven&logoColor=white
-[maven-url]: https://maven.apache.org/
-
-[react-shield]: https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black
-[react-url]: https://react.dev/
-[vite-shield]: https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white
-[vite-url]: https://vitejs.dev/
-[redux-shield]: https://img.shields.io/badge/Redux%20Toolkit-764ABC?style=for-the-badge&logo=redux&logoColor=white
-[redux-url]: https://redux-toolkit.js.org/
-[mui-shield]: https://img.shields.io/badge/MUI-7-007FFF?style=for-the-badge&logo=mui&logoColor=white
-[mui-url]: https://mui.com/
-[tailwind-shield]: https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=for-the-badge&logo=tailwind-css&logoColor=white
-[tailwind-url]: https://tailwindcss.com/
-[axios-shield]: https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white
-[axios-url]: https://axios-http.com/
-[router-shield]: https://img.shields.io/badge/React%20Router-7-CA4245?style=for-the-badge&logo=react-router&logoColor=white
-[router-url]: https://reactrouter.com/
-[ra-shield]: https://img.shields.io/badge/react--admin-5-20B2AA?style=for-the-badge&logo=marmelab&logoColor=white
-[ra-url]: https://marmelab.com/react-admin/
-
-[npm-shield]: https://img.shields.io/badge/npm-11-CB3837?style=for-the-badge&logo=npm&logoColor=white
-[npm-url]: https://www.npmjs.com/
-[docker-shield]: https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white
-[docker-url]: https://www.docker.com/
-[railway-shield]: https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white
-[railway-url]: https://railway.com/
-[vercel-shield]: https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white
-[vercel-url]: https://vercel.com/
-[supabase-shield]: https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white
-[supabase-url]: https://supabase.com/
-[upstash-shield]: https://img.shields.io/badge/Upstash-00E9A3?style=for-the-badge&logo=upstash&logoColor=black
-[upstash-url]: https://console.upstash.com/
+<!-- MARKDOWN LINKS -->
+[contributors-url]: https://github.com/yuhhz52/scooter/graphs/contributors
+[issues-url]: https://github.com/yuhhz52/scooter/issues

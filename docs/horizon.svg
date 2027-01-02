@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" role="img" aria-labelledby="title">
+  <title id="title">Horizon</title>
+  <rect x="1" y="1" width="86" height="86" rx="20" fill="#16191d" stroke="#49515b"/>
+  <path transform="translate(6) skewX(-8)" fill="white" d="M20 17h14v20h20V17h14v54H54V50H34v21H20z"/>
+</svg>
