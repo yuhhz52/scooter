@@ -1,0 +1,83 @@
+name: Pull request checks
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  backend-and-checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: checkout_test
+          POSTGRES_PASSWORD: checkout_test
+        ports:
+          - 55483:5432
+        options: --health-cmd "pg_isready -U postgres -d checkout_test" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 56389:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Load local test configuration
+        run: cat frontend/e2e/test.env >> "$GITHUB_ENV"
+      - name: Verify backend
+        working-directory: backend
+        run: sh ./mvnw -B verify
+      - name: Install browser
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run checkout tests
+        env:
+          PGPASSWORD: checkout_test
+        run: |
+          java -jar backend/target/*.jar > "$RUNNER_TEMP/api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused --max-time 5 \
+            http://127.0.0.1:18080/actuator/health || { tail -80 "$RUNNER_TEMP/api.log"; exit 1; }
+          psql -h 127.0.0.1 -p 55483 -U postgres -d checkout_test -v ON_ERROR_STOP=1 -f frontend/e2e/seed.sql
+          npm --prefix frontend run test:e2e
