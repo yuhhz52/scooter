@@ -1,6 +1,5 @@
 import React from "react";
 import { ArrayField, Datagrid, List, TextField } from "react-admin";
-import { fileUploadAPI } from '@services/upload.service';
 
 const CategoryList = () => {
   return (

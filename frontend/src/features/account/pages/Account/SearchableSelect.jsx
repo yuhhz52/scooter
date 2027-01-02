@@ -6,7 +6,6 @@ const SearchableSelect = ({
   options = [],
   value = '',
   displayName = '',
-  onChange,
   onSelect,
   placeholder,
   disabled = false,

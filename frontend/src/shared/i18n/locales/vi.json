@@ -106,7 +106,8 @@
       "incorrect": "Mã xác thực không đúng hoặc đã hết hạn."
     },
     "oauth": {
-      "signingIn": "Đang xử lý đăng nhập..."
+      "signingIn": "Đang xử lý đăng nhập...",
+      "failed": "Không thể hoàn tất đăng nhập bằng Google. Vui lòng thử lại."
     },
     "register": {
       "emailExists": "Email này đã được đăng ký hoặc không hợp lệ."

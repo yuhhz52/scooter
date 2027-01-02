@@ -20,10 +20,9 @@ export const slugify = (str) => {
  * Builds a collection URL from category or categoryType data.
  * CategoryType codes are used directly as slugs, matching the DB collections table.
  * @param {object} item - Category or CategoryType object
- * @param {string} [parentCategoryCode] - Parent category code for type items
  * @returns {string} - URL path like "/collections/kukirin-g2-pro"
  */
-export const buildCollectionUrl = (item, parentCategoryCode) => {
+export const buildCollectionUrl = (item) => {
   if (!item) return '/collections/electric-scooters'
 
   const itemCode = item?.code || slugify(item?.name || '')

@@ -106,7 +106,8 @@
       "incorrect": "Verification code is incorrect or has expired."
     },
     "oauth": {
-      "signingIn": "Signing you in..."
+      "signingIn": "Signing you in...",
+      "failed": "Could not complete Google sign-in. Please try again."
     },
     "register": {
       "emailExists": "This email is already registered or invalid."

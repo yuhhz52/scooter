@@ -1,14 +1,6 @@
 import httpClient from '@core/api/httpClient';
 import { ENDPOINTS } from '@core/api/endpoints';
-import { getCartSessionId, setCartSessionId } from '@shared/utils/cart-session';
-
-const SESSION_KEY = 'cart_session';
-
-/** Read session ID directly from browser cookie (httpOnly=false). */
-const readSessionFromCookie = () => {
-  const match = document.cookie.match(new RegExp(`(^| )${SESSION_KEY}=([^;]+)`));
-  return match?.[2] || null;
-};
+import { setCartSessionId } from '@shared/utils/cart-session';
 
 export const cartService = {
 

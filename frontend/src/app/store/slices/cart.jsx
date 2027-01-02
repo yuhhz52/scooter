@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { cartService } from '@services/cart.service';
-import { getCartSessionId, setCartSessionId } from '@shared/utils/cart-session';
 
 /**
  * Creates a composite key for local cart items.

@@ -29,7 +29,7 @@ const Profile = () => {
     setSettingDefault(id);
     setDefaultAddressAPI(id).then(res => {
       dispatch(saveAddress(res));
-    }).catch(err => {
+    }).catch(() => {
 
     }).finally(() => {
       dispatch(setLoading(false));
@@ -41,10 +41,10 @@ const Profile = () => {
     if (!id) return;
     dispatch(setLoading(true));
     setDeletingId(id);
-    deleteAddressAPI(id).then(res => {
+    deleteAddressAPI(id).then(() => {
       dispatch(removeAddress(id));
       setShowDeleteConfirm(null);
-    }).catch(err => {
+    }).catch(() => {
 
     }).finally(() => {
       dispatch(setLoading(false));

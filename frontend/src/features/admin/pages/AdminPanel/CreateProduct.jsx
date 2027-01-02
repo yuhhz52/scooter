@@ -13,7 +13,6 @@ import {
   SimpleFormIterator,
   TextInput
 } from 'react-admin';
-import { colorSelector } from '@shared/components/Filters/ColorFilter';
 import CategoryTypeInput from './Category/CategoryTypeInput';
 
 const CreateProduct = () => {

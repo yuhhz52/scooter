@@ -2,6 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -22,7 +25,8 @@ export default defineConfig({
     host: true,
     port: 5175,
     proxy: {
-      '/api': {
+      // Leave /oauth2/callback to React Router.
+      '^/(api/|oauth2/(authorization/google|tokens)([?]|$))': {
         target: 'http://localhost:8080',
         changeOrigin: true,
         secure: false,

@@ -83,7 +83,7 @@ export const userSlice = createSlice({
     }
 });
 
-export const { loadUserInfo, saveAddress, removeAddress, updateAvatar, loadOrders, cancelOrder } = userSlice?.actions;
+export const { loadUserInfo, saveAddress, removeAddress, updateAvatar, loadOrders, cancelOrder } = userSlice.actions;
 
 export const selectUserInfo = (state) => state?.userState?.userInfo ?? {};
 export const selectAllOrders = (state) => state?.userState?.orders ?? [];

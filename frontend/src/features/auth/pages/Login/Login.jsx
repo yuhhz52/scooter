@@ -132,6 +132,9 @@ const Login = () => {
         </form>
 
         <div className="horizon-auth-divider">{t('auth.or')}</div>
+        {location.state?.googleLoginFailed && (
+          <p className="horizon-auth-error" role="alert">{t('auth.oauth.failed')}</p>
+        )}
         <GoogleSignIn />
 
         <p className="horizon-auth-footer">

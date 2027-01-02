@@ -1,4 +1,5 @@
 node_modules/
 dist/
-.env.production
+# Use the same-origin /api proxy in Docker, independent of local Vite settings.
+.env*
 *.log

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { saveTokens, isTokenValid } from '@shared/utils/jwt-helper';
-import { httpClient } from '@core/api/httpClient';
+import { publicClient } from '@core/api/publicClient';
 import { cartService } from '@services/cart.service';
 import { useTranslation } from '@shared/i18n/useTranslation.js';
 
@@ -10,29 +10,27 @@ const OAuth2LoginCallback = () => {
   const { t } = useTranslation();
 
   useEffect(() => {
-    // Read tokens from HTTP-Only cookies via backend API
-    // Custom Domain: cookies are same-site, no URL fallback needed
-    httpClient.get('/oauth2/tokens')
-      .then(async res => {
-        const { accessToken, refreshToken } = res.data;
-        if (accessToken && refreshToken && isTokenValid(accessToken)) {
-          saveTokens(accessToken, refreshToken);
-          // Merge anonymous cart into user cart
-          try {
-            await cartService.mergeCart();
-          } catch (e) {
-            console.warn('Cart merge failed:', e);
-          }
-          navigate('/');
-        } else {
-          console.warn('OAuth2 callback: invalid tokens from cookies');
-          navigate('/v1/login');
+    // Complete the new login without sending or refreshing a previous account's token.
+    const completeLogin = async () => {
+      try {
+        const { data } = await publicClient.get('/oauth2/tokens', { withCredentials: true });
+        if (!data?.refreshToken || !isTokenValid(data.accessToken)) {
+          throw new Error('Invalid Google login response');
         }
-      })
-      .catch(() => {
-        console.error('OAuth2 callback failed: cookies not found or session expired');
-        navigate('/v1/login');
-      });
+        saveTokens(data.accessToken, data.refreshToken);
+      } catch {
+        navigate('/v1/login', { replace: true, state: { googleLoginFailed: true } });
+        return;
+      }
+
+      try {
+        await cartService.mergeCart();
+      } catch {
+        console.warn('Cart merge failed after Google login');
+      }
+      navigate('/', { replace: true });
+    };
+    completeLogin();
   }, [navigate]);
 
   return (

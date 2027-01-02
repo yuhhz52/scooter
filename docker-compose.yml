@@ -81,6 +81,8 @@ services:
       dockerfile: Dockerfile
     container_name: shopecom-frontend
     restart: unless-stopped
+    environment:
+      OAUTH2_BACKEND_URL: ${APP_URL:-http://localhost:${SERVER_PORT:-8080}}
     ports:
       - "${FRONTEND_PORT:-5175}:80"
     depends_on:

@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { setLoading } from '@app/store/slices/common.jsx';
-import { cancelOrderAPI, fetchOrderAPI } from '@services/user.service';
-import { loadOrders, selectAllOrders, cancelOrder as cancelOrderAction } from '@app/store/slices/user.jsx';
+import { fetchOrderAPI } from '@services/user.service';
+import { loadOrders, selectAllOrders } from '@app/store/slices/user.jsx';
 import moment from 'moment';
 import { formatDisplayPrice } from '@shared/utils/price-format';
 import { useTranslation } from '@shared/i18n/useTranslation.js';
@@ -66,30 +66,6 @@ const Orders = () => {
     setSelectedFilter(value);
   }, []);
 
-  const onCancelOrder = useCallback((id) => {
-    if (!window.confirm(t('account.cancelConfirm'))) return;
-    dispatch(setLoading(true));
-    cancelOrderAPI(id)
-      .then(() => {
-        // Update both local state and Redux store
-        setOrders((prevOrders) =>
-          prevOrders.map((order) =>
-            order.id === id ? { ...order, orderStatus: 'CANCELLED', status: 'CANCELLED' } : order
-          )
-        );
-        dispatch(cancelOrderAction(id));
-        alert(t('account.cancelSuccess'));
-      })
-      .catch((err) => {
-        console.error('Cancel order failed', err);
-        // Show specific error message from backend
-        const errorMsg = err?.response?.data?.message || err?.message || t('account.cancelFailed');
-        alert(errorMsg);
-      })
-      .finally(() => {
-        dispatch(setLoading(false));
-      });
-  }, [dispatch, t])
 
 
   return (

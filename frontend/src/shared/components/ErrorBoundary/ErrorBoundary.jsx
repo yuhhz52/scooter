@@ -44,7 +44,7 @@ class ErrorBoundary extends React.Component {
             <p className="text-gray-600 mb-6">
               Xin lỗi, có lỗi xảy ra khi tải trang này. Vui lòng thử lại.
             </p>
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <div className="text-left bg-red-50 rounded-lg p-4 mb-6 text-sm text-red-700 font-mono overflow-auto max-h-32">
                 <p className="font-semibold">{this.state.error.toString()}</p>
               </div>

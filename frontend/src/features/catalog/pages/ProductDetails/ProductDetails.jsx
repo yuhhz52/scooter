@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { FiMinus, FiPlus } from 'react-icons/fi';
 import _ from 'lodash';
 import { getAllProducts } from '@services/product.service';
-import { addItemToCart, addToCart, selectCartError, selectCartLoading } from '@app/store/slices/cart.jsx';
+import { addItemToCart, addToCart, selectCartError } from '@app/store/slices/cart.jsx';
 import { formatPriceVND } from '@shared/utils/price-format';
 import { inferBrandFromProduct } from '@shared/utils/product-brand';
 import { getPrimaryResourceUrl, getProductImages } from '@shared/utils/product-media';
@@ -172,7 +172,6 @@ const ProductDetails = () => {
 
   // Cart state
   const cartError = useSelector(selectCartError);
-  const cartLoading = useSelector(selectCartLoading);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [similarProducts, setSimilarProducts] = useState([]);
@@ -225,18 +224,6 @@ const ProductDetails = () => {
     );
   }, [allVariants, selectedVariantName]);
 
-  // Available versions based on selected color (only show versions that have this color)
-  const availableVersions = useMemo(() => {
-    if (!selectedColor) {
-      return allVersions;
-    }
-    return _.uniq(
-      allVariants
-        .filter((v) => v.color === selectedColor)
-        .map((v) => v.variantName)
-        .filter(Boolean)
-    );
-  }, [allVariants, selectedColor, allVersions]);
 
   // Find matching variant based on selections
   const selectedVariant = useMemo(() => {

@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { Link, NavLink, Outlet, Navigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { setLoading as setGlobalLoading } from '@app/store/slices/common.jsx'
 import { fetchUserDetails } from '@services/user.service'
-import { loadUserInfo, selectIsUserAdmin, selectUserInfo } from '@app/store/slices/user.jsx';
+import { loadUserInfo, selectIsUserAdmin } from '@app/store/slices/user.jsx';
 import { isTokenValid, getAccessToken } from '@shared/utils/jwt-helper';
 import { useTranslation } from '@shared/i18n/useTranslation.js';
 import './Account.css';
@@ -11,14 +11,11 @@ import './Account.css';
 const Account = () => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
-    const userInfo = useSelector(selectUserInfo);
     const isUserAdmin = useSelector(selectIsUserAdmin);
-    const [loading, setLoading] = useState(true);
     const isLoggedIn = isTokenValid(getAccessToken());
 
     useEffect(() => {
         if (!isLoggedIn) {
-            setLoading(false);
             return;
         }
         dispatch(setGlobalLoading(true));
@@ -29,7 +26,6 @@ const Account = () => {
             .catch(() => {})
             .finally(() => {
                 dispatch(setGlobalLoading(false));
-                setLoading(false);
             });
     }, [dispatch, isLoggedIn]);
 

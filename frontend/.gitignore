@@ -14,3 +14,6 @@ npm-debug.log*
 .idea/
 .vscode/
 .DS_Store
+# Playwright
+test-results/
+playwright-report/
